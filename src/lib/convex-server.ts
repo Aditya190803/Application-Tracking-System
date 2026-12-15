@@ -407,6 +407,23 @@ export async function getUserTailoredResumes(
     }
 }
 
+/**
+ * Like getUserTailoredResumes, but lets query errors propagate instead of
+ * returning an empty list, so callers that export or delete account data can
+ * tell "none left" apart from "the query failed".
+ */
+export async function listUserTailoredResumesStrict(
+    userId: string,
+    limit: number,
+): Promise<TailoredResume[]> {
+    const client = getClient();
+    const docs = await client.query(convexFunctions.getUserTailoredResumes, {
+        userId,
+        limit,
+    });
+    return docs as unknown as TailoredResume[];
+}
+
 export async function getTailoredResumeVersionsBySlug(
     userId: string,
     builderSlug: string,
