@@ -2,16 +2,18 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '@/app/api/render-latex/route';
-import { getAuthenticatedUser } from '@/lib/auth';
+import { checkRateLimit, getAuthenticatedUser } from '@/lib/auth';
 
 vi.mock('@/lib/auth', () => ({
   getAuthenticatedUser: vi.fn(),
+  checkRateLimit: vi.fn(),
 }));
 
 describe('/api/render-latex', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(getAuthenticatedUser).mockResolvedValue('u1');
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 59, resetIn: 60000 });
   });
 
   afterEach(() => {
@@ -62,5 +64,40 @@ describe('/api/render-latex', () => {
 
     expect(response.status).toBe(422);
     expect(data.code).toBe('LATEX_COMPILE_FAILED');
+  });
+
+  it('returns 429 when the user is rate limited', async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: false, remaining: 0, resetIn: 30000 });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    const request = new NextRequest('http://localhost/api/render-latex', {
+      method: 'POST',
+      body: JSON.stringify({ latexSource: '\\documentclass{article}' }),
+    });
+
+    const response = await POST(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(429);
+    expect(data.code).toBe('RATE_LIMITED');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('passes an abort signal upstream and returns 504 when it times out', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new DOMException('The operation timed out.', 'TimeoutError'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const request = new NextRequest('http://localhost/api/render-latex', {
+      method: 'POST',
+      body: JSON.stringify({ latexSource: '\\documentclass{article}' }),
+    });
+
+    const response = await POST(request);
+    const data = await response.json();
+
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+    expect(response.status).toBe(504);
+    expect(data.code).toBe('LATEX_RENDER_TIMEOUT');
   });
 });

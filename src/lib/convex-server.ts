@@ -7,7 +7,6 @@ const convexFunctions = {
     deleteAnalysis: "functions:deleteAnalysis",
     deleteCoverLetter: "functions:deleteCoverLetter",
     deleteResume: "functions:deleteResume",
-    deleteTailoredResume: "functions:deleteTailoredResume",
     getAnalysis: "functions:getAnalysis",
     getAnalysisById: "functions:getAnalysisById",
     getCoverLetter: "functions:getCoverLetter",
@@ -26,6 +25,7 @@ const convexFunctions = {
     saveCoverLetter: "functions:saveCoverLetter",
     saveResume: "functions:saveResume",
     saveTailoredResume: "functions:saveTailoredResume",
+    deleteTailoredResume: "functions:deleteTailoredResume",
 } as const;
 
 type ConvexClient = ConvexHttpClient & {
@@ -425,6 +425,23 @@ export async function getUserTailoredResumes(
         console.error("Error fetching user tailored resumes:", error);
         return [];
     }
+}
+
+/**
+ * Like getUserTailoredResumes, but lets query errors propagate instead of
+ * returning an empty list, so callers that export or delete account data can
+ * tell "none left" apart from "the query failed".
+ */
+export async function listUserTailoredResumesStrict(
+    userId: string,
+    limit: number,
+): Promise<TailoredResume[]> {
+    const client = getClient();
+    const docs = await client.query(convexFunctions.getUserTailoredResumes, {
+        userId,
+        limit,
+    });
+    return docs as unknown as TailoredResume[];
 }
 
 export async function getTailoredResumeVersionsBySlug(
