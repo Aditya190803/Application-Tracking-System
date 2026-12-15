@@ -7,11 +7,42 @@ import {
   deleteAnalysis,
   deleteCoverLetter,
   deleteResume,
+  deleteTailoredResume,
   getUserAnalyses,
   getUserCoverLetters,
   getUserResumes,
+  listUserTailoredResumesStrict,
 } from '@/lib/convex-server'
 import { deleteDraft } from '@/lib/server-drafts'
+
+const TAILORED_RESUME_BATCH_SIZE = 500
+// Upper bound on delete passes so a delete that keeps failing cannot loop forever.
+const MAX_TAILORED_RESUME_BATCHES = 50
+
+/**
+ * Builder saves add a new tailored-resume version each time, so there is no
+ * per-user cap. Delete in batches until the query comes back empty.
+ * Query errors propagate to the caller.
+ */
+async function deleteAllTailoredResumes(userId: string): Promise<{ failed: number; complete: boolean }> {
+  let failed = 0
+  for (let batch = 0; batch < MAX_TAILORED_RESUME_BATCHES; batch += 1) {
+    const items = await listUserTailoredResumesStrict(userId, TAILORED_RESUME_BATCH_SIZE)
+    if (items.length === 0) {
+      return { failed, complete: true }
+    }
+
+    const results = await Promise.all(items.map((item) => deleteTailoredResume(item._id)))
+    const batchFailed = results.filter((ok) => !ok).length
+    failed += batchFailed
+    if (batchFailed > 0) {
+      // Failed items would come back in the next query, so stop here and report.
+      return { failed, complete: false }
+    }
+  }
+
+  return { failed, complete: false }
+}
 
 export async function GET(request: NextRequest) {
   const requestId = request.headers.get('x-request-id') ?? randomUUID()
@@ -22,16 +53,18 @@ export async function GET(request: NextRequest) {
       return apiError(requestId, 401, 'AUTH_REQUIRED', 'Authentication required')
     }
 
-    const [resumes, analyses, coverLetters] = await Promise.all([
+    const [resumes, analyses, coverLetters, tailoredResumes] = await Promise.all([
       getUserResumes(userId, 200),
       getUserAnalyses(userId, 500),
       getUserCoverLetters(userId, 500),
+      listUserTailoredResumesStrict(userId, TAILORED_RESUME_BATCH_SIZE),
     ])
 
     return apiSuccess({
       resumes,
       analyses,
       coverLetters,
+      tailoredResumes,
       requestId,
     })
   } catch (error) {
@@ -58,6 +91,7 @@ export async function DELETE(request: NextRequest) {
     const resumeDeletes = await Promise.all(resumes.map((item) => deleteResume(item._id)))
     const analysisDeletes = await Promise.all(analyses.map((item) => deleteAnalysis(item._id)))
     const coverLetterDeletes = await Promise.all(coverLetters.map((item) => deleteCoverLetter(item._id)))
+    const tailoredResumeResult = await deleteAllTailoredResumes(userId)
 
     deleteDraft(userId, 'analysis')
     deleteDraft(userId, 'cover-letter')
@@ -66,9 +100,9 @@ export async function DELETE(request: NextRequest) {
       ...resumeDeletes.filter((ok) => !ok),
       ...analysisDeletes.filter((ok) => !ok),
       ...coverLetterDeletes.filter((ok) => !ok),
-    ].length
+    ].length + tailoredResumeResult.failed
 
-    if (failedDeletes > 0) {
+    if (failedDeletes > 0 || !tailoredResumeResult.complete) {
       return apiError(
         requestId,
         500,
