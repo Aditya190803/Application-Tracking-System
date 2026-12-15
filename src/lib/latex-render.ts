@@ -1,5 +1,11 @@
 const DEFAULT_RENDER_API_BASE = 'https://latexonline.cc';
 const URL_MODE_MAX_SOURCE_LENGTH = 6000;
+const DEFAULT_RENDER_TIMEOUT_MS = 20000;
+
+export function getLatexRenderTimeoutMs(): number {
+  const parsed = Number(process.env.LATEX_RENDER_TIMEOUT_MS);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_RENDER_TIMEOUT_MS;
+}
 
 export function getLatexRenderApiBase(): string {
   return (process.env.LATEX_RENDER_API_BASE || DEFAULT_RENDER_API_BASE).replace(/\/+$/, '');
@@ -49,7 +55,7 @@ export function shouldUseLatexUploadMode(latexSource: string): boolean {
   return latexSource.length > URL_MODE_MAX_SOURCE_LENGTH;
 }
 
-export async function compileLatexViaUpload(latexSource: string): Promise<Response> {
+export async function compileLatexViaUpload(latexSource: string, signal?: AbortSignal): Promise<Response> {
   const base = getLatexRenderApiBase();
   const tarBuffer = createSingleFileTar('main.tex', Buffer.from(latexSource, 'utf8'));
   const tarArrayBuffer = tarBuffer.buffer.slice(
@@ -63,5 +69,6 @@ export async function compileLatexViaUpload(latexSource: string): Promise<Respon
     method: 'POST',
     body: formData,
     cache: 'no-store',
+    signal,
   });
 }
