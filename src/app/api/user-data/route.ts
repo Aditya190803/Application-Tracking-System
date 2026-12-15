@@ -7,9 +7,11 @@ import {
   deleteAnalysis,
   deleteCoverLetter,
   deleteResume,
+  deleteTailoredResume,
   getUserAnalyses,
   getUserCoverLetters,
   getUserResumes,
+  getUserTailoredResumes,
 } from '@/lib/convex-server'
 import { deleteDraft } from '@/lib/server-drafts'
 
@@ -22,16 +24,18 @@ export async function GET(request: NextRequest) {
       return apiError(requestId, 401, 'AUTH_REQUIRED', 'Authentication required')
     }
 
-    const [resumes, analyses, coverLetters] = await Promise.all([
+    const [resumes, analyses, coverLetters, tailoredResumes] = await Promise.all([
       getUserResumes(userId, 200),
       getUserAnalyses(userId, 500),
       getUserCoverLetters(userId, 500),
+      getUserTailoredResumes(userId, 500),
     ])
 
     return apiSuccess({
       resumes,
       analyses,
       coverLetters,
+      tailoredResumes,
       requestId,
     })
   } catch (error) {
@@ -49,15 +53,17 @@ export async function DELETE(request: NextRequest) {
       return apiError(requestId, 401, 'AUTH_REQUIRED', 'Authentication required')
     }
 
-    const [resumes, analyses, coverLetters] = await Promise.all([
+    const [resumes, analyses, coverLetters, tailoredResumes] = await Promise.all([
       getUserResumes(userId, 1000),
       getUserAnalyses(userId, 1000),
       getUserCoverLetters(userId, 1000),
+      getUserTailoredResumes(userId, 1000),
     ])
 
     const resumeDeletes = await Promise.all(resumes.map((item) => deleteResume(item._id)))
     const analysisDeletes = await Promise.all(analyses.map((item) => deleteAnalysis(item._id)))
     const coverLetterDeletes = await Promise.all(coverLetters.map((item) => deleteCoverLetter(item._id)))
+    const tailoredResumeDeletes = await Promise.all(tailoredResumes.map((item) => deleteTailoredResume(item._id)))
 
     deleteDraft(userId, 'analysis')
     deleteDraft(userId, 'cover-letter')
@@ -66,6 +72,7 @@ export async function DELETE(request: NextRequest) {
       ...resumeDeletes.filter((ok) => !ok),
       ...analysisDeletes.filter((ok) => !ok),
       ...coverLetterDeletes.filter((ok) => !ok),
+      ...tailoredResumeDeletes.filter((ok) => !ok),
     ].length
 
     if (failedDeletes > 0) {

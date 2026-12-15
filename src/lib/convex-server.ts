@@ -22,6 +22,7 @@ const convexFunctions = {
     getTailoredResume: "functions:getTailoredResume",
     getTailoredResumeById: "functions:getTailoredResumeById",
     saveTailoredResume: "functions:saveTailoredResume",
+    deleteTailoredResume: "functions:deleteTailoredResume",
 } as const;
 
 type ConvexClient = ConvexHttpClient & {
@@ -373,6 +374,19 @@ export async function getTailoredResumeById(
     } catch (error) {
         console.error("Error fetching tailored resume by id:", error);
         return null;
+    }
+}
+
+export async function deleteTailoredResume(tailoredResumeId: string): Promise<boolean> {
+    try {
+        const client = getClient();
+        await client.mutation(convexFunctions.deleteTailoredResume, {
+            tailoredResumeId: tailoredResumeId as Id<"tailoredResumes">,
+        });
+        return true;
+    } catch (error) {
+        console.error("Error deleting tailored resume:", error);
+        return false;
     }
 }
 
