@@ -253,9 +253,9 @@ export default function CoverLetterSlugPage() {
 
   if (isGenerating) {
     return (
-      <div className="min-h-screen bg-background p-8">
+      <div className="px-5 pb-20 pt-8 sm:px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="mt-8 p-12 rounded-[2.5rem] bg-card border border-border shadow-xl flex flex-col items-center justify-center space-y-8 min-h-[400px]">
+          <div className="mt-8 p-12 rounded-[18px] bg-card border border-border flex flex-col items-center justify-center space-y-8 min-h-[400px]">
             <div className="relative">
               <div className="absolute -inset-4 bg-primary/20 rounded-full blur-xl animate-pulse" />
               <div className="relative bg-background p-4 rounded-full border border-primary/30">
@@ -275,7 +275,7 @@ export default function CoverLetterSlugPage() {
             <button
               type="button"
               onClick={cancelGeneration}
-              className="mt-2 inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
+              className="mt-2 inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-medium hover:bg-muted transition-colors"
             >
               Cancel Generation
             </button>
@@ -289,7 +289,7 @@ export default function CoverLetterSlugPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-4 text-center max-w-md">
-          <AlertCircle className="w-12 h-12 text-red-500" />
+          <AlertCircle className="w-12 h-12 text-missing-foreground" />
           <h2 className="text-xl font-bold text-foreground">Error</h2>
           <p className="text-muted-foreground">{error}</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
@@ -297,7 +297,7 @@ export default function CoverLetterSlugPage() {
               <button
                 type="button"
                 onClick={() => void generateCoverLetter(pendingRequest)}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-medium hover:bg-muted transition-colors"
               >
                 <Loader2 className="w-4 h-4" />
                 Retry Generation
@@ -314,26 +314,26 @@ export default function CoverLetterSlugPage() {
                   }
                   void generateCoverLetter(shorter)
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-medium hover:bg-muted transition-colors"
               >
                 Try Shorter Description
               </button>
             )}
             <Link
               href="/dashboard/analysis"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-medium hover:bg-muted transition-colors"
             >
               Use Last Analysis
             </Link>
             <Link
               href="/dashboard/upload"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-medium hover:bg-muted transition-colors"
             >
-              Re-upload Resume
+              Upload the resume again
             </Link>
             <Link
               href="/dashboard/cover-letter"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Generator
@@ -349,7 +349,7 @@ export default function CoverLetterSlugPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-8">
+    <div className="px-5 pb-20 pt-8 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <Link
@@ -359,7 +359,7 @@ export default function CoverLetterSlugPage() {
             <ArrowLeft className="w-4 h-4" />
             Back to Cover Letter
           </Link>
-          <h1 className="text-2xl font-bold text-foreground mb-2">Cover Letter</h1>
+          <h1 className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-extrabold leading-tight tracking-[-0.02em] text-foreground mb-2">Cover Letter</h1>
           {item?.companyName && (
             <p className="text-muted-foreground">
               {item.companyName}
@@ -368,10 +368,10 @@ export default function CoverLetterSlugPage() {
           )}
         </div>
 
-        <div className="p-10 rounded-[2.5rem] bg-card border border-border shadow-2xl shadow-border/10">
+        <div className="p-10 rounded-[18px] bg-card border border-border">
           <div className="mb-8 flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shadow-xl shadow-border/10">
+              <div className="w-12 h-12 rounded-[14px] bg-primary text-primary-foreground flex items-center justify-center">
                 <Sparkles className="w-6 h-6" />
               </div>
               <div>
@@ -385,7 +385,7 @@ export default function CoverLetterSlugPage() {
                   <Button variant="outline" className="h-11 min-w-[180px] justify-between px-4">
                     <span className="inline-flex items-center gap-2">
                       <Copy className="w-4 h-4" />
-                      {copied ? 'Copied!' : 'Copy'}
+                      {copied ? 'Copied' : 'Copy'}
                     </span>
                     <ChevronDown className="w-4 h-4 text-muted-foreground" />
                   </Button>
@@ -423,19 +423,19 @@ export default function CoverLetterSlugPage() {
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => { void handleExportPdf() }}>
                     <Download className="w-4 h-4" />
-                    Export PDF
+                    Download PDF
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => { void handleExportDocx() }}>
                     <Download className="w-4 h-4" />
-                    Export DOCX
+                    Download .docx
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
           </div>
 
-          <div className="p-8 rounded-3xl bg-background border border-border/50 min-h-[400px]">
-            <pre className="text-foreground/90 text-lg whitespace-pre-wrap font-sans leading-relaxed selection:bg-primary selection:text-white">
+          <div className="p-8 rounded-[18px] bg-background border border-border min-h-[400px]">
+            <pre className="text-foreground/90 text-lg whitespace-pre-wrap font-sans leading-relaxed ">
               {coverLetter}
             </pre>
           </div>

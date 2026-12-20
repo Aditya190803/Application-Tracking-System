@@ -21,20 +21,20 @@ export function ResumeList({ resumes, onDelete }: ResumeListProps) {
 
   return (
     <div className="mt-12">
-      <h2 className="text-xl font-bold text-foreground mb-6">Your Saved Resumes</h2>
-      <div className="grid gap-3">
+      <h2 className="text-xl font-bold text-foreground mb-3">Saved resumes</h2>
+      <div className="rounded-[14px] bg-card px-5">
         {resumes.map((resume) => (
           <div
             key={resume._id}
-            className="p-4 rounded-2xl bg-card border border-border flex items-center justify-between hover:border-border transition-colors shadow-sm"
+            className="flex items-center justify-between gap-4 border-b border-border py-4 last:border-b-0"
           >
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-lg bg-background flex items-center justify-center text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="w-10 h-10 shrink-0 rounded-[10px] bg-secondary flex items-center justify-center text-muted-foreground">
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <p className="font-bold text-foreground">{resume.name}</p>
-                <p className="text-xs text-muted-foreground font-semibold">
+                <p className="truncate font-bold text-foreground">{resume.name}</p>
+                <p className="text-sm text-muted-foreground">
                   {new Date(resume._creationTime).toLocaleDateString()}
                   {resume.pageCount && ` • ${resume.pageCount} pages`}
                 </p>
@@ -44,7 +44,8 @@ export function ResumeList({ resumes, onDelete }: ResumeListProps) {
               variant="ghost"
               size="sm"
               onClick={() => onDelete(resume._id)}
-              className="text-muted-foreground hover:text-red-500 hover:bg-red-50"
+              aria-label={`Delete ${resume.name}`}
+              className="text-muted-foreground hover:text-missing-foreground hover:bg-missing"
             >
               <Trash2 className="w-4 h-4" />
             </Button>

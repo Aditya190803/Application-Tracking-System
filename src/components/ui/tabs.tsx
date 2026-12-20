@@ -66,7 +66,7 @@ export const TabsList = ({
 }) => (
   <div
     className={cn(
-      "inline-flex h-10 items-center justify-center rounded-xl bg-background border border-border p-1 text-muted-foreground",
+      "inline-flex flex-wrap items-center gap-1 rounded-full border border-border bg-card p-1 text-muted-foreground",
       className
     )}
   >
@@ -92,10 +92,10 @@ export const TabsTrigger = ({
     <button
       onClick={() => context.setActiveTab(value)}
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/5 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
         isActive
-          ? "bg-primary text-white shadow-sm"
-          : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground",
+          ? "bg-primary text-primary-foreground"
+          : "text-muted-foreground hover:bg-secondary hover:text-foreground",
         className
       )}
     >

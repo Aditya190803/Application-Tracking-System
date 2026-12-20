@@ -13,17 +13,17 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
     const percentage = Math.min(Math.max((value / max) * 100, 0), 100)
 
     const variantStyles = {
-      default: "bg-primary",
-      success: "bg-primary",
-      warning: "bg-amber-600",
-      danger: "bg-red-600",
+      default: "bg-signal",
+      success: "bg-signal",
+      warning: "bg-[#c2410c]",
+      danger: "bg-destructive",
     }
 
     return (
       <div
         ref={ref}
         className={cn(
-          "relative h-2 w-full overflow-hidden rounded-full bg-muted",
+          "relative h-2.5 w-full overflow-hidden rounded-full bg-secondary",
           className
         )}
         {...props}

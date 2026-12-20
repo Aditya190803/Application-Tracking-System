@@ -40,7 +40,7 @@ const SelectTrigger = React.forwardRef<
         ref={ref}
         type="button"
         className={cn(
-          "flex h-12 w-full items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/5 focus:border-border disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 shadow-sm",
+          "flex h-12 w-full items-center justify-between rounded-[12px] border border-input bg-card px-4 py-3 text-base text-foreground ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-signal disabled:cursor-not-allowed disabled:opacity-50 transition-colors",
           className
         )}
         onClick={() => setIsOpen(!isOpen)}
@@ -49,7 +49,7 @@ const SelectTrigger = React.forwardRef<
         {value || <span className="text-muted-foreground">{placeholder}</span>}
         <svg
           className={cn(
-            "h-4 w-4 text-neutral-400 transition-transform duration-200",
+            "h-4 w-4 text-muted-foreground transition-transform duration-200",
             isOpen ? "rotate-180" : ""
           )}
           fill="none"
@@ -89,7 +89,7 @@ const SelectContent = React.forwardRef<
     <div
       ref={ref}
       className={cn(
-        "absolute z-50 mt-2 max-h-60 w-full overflow-auto rounded-xl border border-border bg-card shadow-2xl animate-in fade-in-0 zoom-in-95 p-1",
+        "absolute z-50 mt-2 max-h-60 w-full overflow-auto rounded-[12px] border border-border bg-card shadow-[0_12px_32px_-12px_rgba(14,59,61,0.25)] animate-in fade-in-0 p-1",
         className
       )}
       {...props}
@@ -119,8 +119,8 @@ const SelectItem = React.forwardRef<
     <div
       ref={ref}
       className={cn(
-        "relative flex cursor-pointer select-none items-center rounded-lg px-4 py-2.5 text-sm text-foreground/80 outline-none hover:bg-background hover:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors duration-150 font-medium",
-        selectedValue === value && "bg-primary text-white hover:bg-primary/90 hover:text-white",
+        "relative flex cursor-pointer select-none items-center rounded-[8px] px-4 py-2.5 text-base text-foreground outline-none hover:bg-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors duration-150 font-medium",
+        selectedValue === value && "bg-covered text-covered-foreground font-semibold hover:bg-covered",
         className
       )}
       onClick={() => {

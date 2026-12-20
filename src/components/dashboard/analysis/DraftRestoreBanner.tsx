@@ -4,9 +4,9 @@ interface DraftRestoreBannerProps {
 
 export function DraftRestoreBanner({ onRestore }: DraftRestoreBannerProps) {
   return (
-    <div className="mb-4 rounded-xl border border-primary/20 bg-primary/10 px-4 py-3 flex items-center justify-between">
-      <p className="text-sm font-medium text-foreground">Recovered a saved draft.</p>
-      <button type="button" onClick={onRestore} className="text-sm font-semibold text-primary underline underline-offset-2">Restore draft</button>
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-covered px-4 py-3 text-covered-foreground">
+      <p className="m-0 text-[15px] font-medium">Recovered a saved draft.</p>
+      <button type="button" onClick={onRestore} className="text-[15px] font-semibold underline underline-offset-4">Restore draft</button>
     </div>
   )
 }

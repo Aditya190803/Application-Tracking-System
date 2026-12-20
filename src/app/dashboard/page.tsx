@@ -1,19 +1,6 @@
 'use client'
 
 import { useUser } from '@stackframe/stack'
-import {
-  ArrowRight,
-  BarChart3,
-  Clock,
-  Compass,
-  FileCode2,
-  FileText,
-  Loader2,
-  Sparkles,
-  Target,
-  TrendingUp,
-  Upload,
-} from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
@@ -24,41 +11,26 @@ interface UserStats {
   averageMatchScore: number | null
 }
 
-const actions = [
+const tools = [
   {
-    title: 'Upload Resume',
-    description: 'Bring in your latest resume PDF and keep each version organized.',
+    title: 'Resumes',
+    description: 'Add a PDF, or pick which version to use.',
     href: '/dashboard/upload',
-    icon: Upload,
-    cta: 'Open uploader',
   },
   {
-    title: 'Run Analysis',
-    description: 'Get a role match score plus targeted recommendations in one pass.',
-    href: '/dashboard/analysis',
-    icon: Target,
-    cta: 'Start analysis',
-  },
-  {
-    title: 'Write Cover Letter',
-    description: 'Generate role-specific cover letters with tone and length controls.',
+    title: 'Cover letters',
+    description: 'Write a letter for a job, in the tone and length you pick.',
     href: '/dashboard/cover-letter',
-    icon: Sparkles,
-    cta: 'Create letter',
   },
   {
-    title: 'Build LaTeX Resume',
-    description: 'Generate a job-tailored resume in popular LaTeX templates.',
+    title: 'Resume builder',
+    description: 'Make a tailored LaTeX resume for one job.',
     href: '/dashboard/resume-builder',
-    icon: FileCode2,
-    cta: 'Open builder',
   },
   {
-    title: 'View History',
-    description: 'Review previous analyses and letters so you can iterate fast.',
+    title: 'History',
+    description: 'Open any past scan, letter or tailored resume.',
     href: '/dashboard/history',
-    icon: Clock,
-    cta: 'See history',
   },
 ]
 
@@ -91,77 +63,72 @@ export default function DashboardPage() {
     fetchStats()
   }, [user?.id])
 
-  const statCards = [
-    { label: 'Resumes', icon: FileText, value: stats?.resumeCount },
-    { label: 'Analyses', icon: BarChart3, value: stats?.analysisCount },
-    { label: 'Average Match', icon: TrendingUp, value: stats?.averageMatchScore ? `${stats.averageMatchScore}%` : null },
-    { label: 'Letters', icon: Sparkles, value: stats?.coverLetterCount },
+  const figures = [
+    { label: 'resumes', value: stats?.resumeCount ?? 0 },
+    { label: 'scans', value: stats?.analysisCount ?? 0 },
+    { label: 'cover letters', value: stats?.coverLetterCount ?? 0 },
+    { label: 'average match', value: stats?.averageMatchScore ? `${stats.averageMatchScore}%` : '–' },
   ]
 
+  const hasResume = (stats?.resumeCount ?? 0) > 0
+
   return (
-    <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-8">
-        {/* Header */}
-        <div className="space-y-2">
-          <h1 className="text-4xl font-bold text-foreground">Welcome back, {firstName}</h1>
-          <p className="text-muted-foreground">Manage your resumes, analyses, and cover letters</p>
-        </div>
+    <div className="mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-6">
+      <h1 className="mb-8 text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-tight tracking-[-0.02em]">
+        Hi {firstName}. {hasResume || isLoading ? 'Paste your next job posting.' : 'Start by adding your resume.'}
+      </h1>
 
-        {/* Stats Grid */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {statCards.map((stat) => (
-            <div key={stat.label} className="rounded-xl border border-border bg-card p-6">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                  <stat.icon className="h-5 w-5" />
-                </div>
-                <span className="text-sm font-medium text-muted-foreground">{stat.label}</span>
+      {/* The one main action */}
+      <section className="mb-12 flex flex-wrap items-center justify-between gap-6 rounded-[18px] bg-ink px-7 py-8 text-ink-foreground sm:px-9">
+        <div className="min-w-0 max-w-[34em]">
+          <h2 className="mb-2 text-2xl font-bold tracking-[-0.01em]">
+            {hasResume || isLoading ? 'Scan a new job' : 'Add your resume'}
+          </h2>
+          <p className="m-0 text-[17px] leading-relaxed text-ink-muted">
+            {hasResume || isLoading
+              ? 'Paste the posting and pick a resume. You get a match score and the keywords you still need.'
+              : 'Upload a PDF resume. Then you can scan it against any job posting.'}
+          </p>
+        </div>
+        <Link
+          href={hasResume || isLoading ? '/dashboard/analysis' : '/dashboard/upload'}
+          className="inline-flex min-h-12 items-center rounded-full bg-signal px-6 text-base font-bold text-signal-foreground hover:bg-signal/90"
+        >
+          {hasResume || isLoading ? 'Start a scan' : 'Add a resume'}
+        </Link>
+      </section>
+
+      <div className="flex flex-wrap gap-x-16 gap-y-12">
+        {/* Figures */}
+        <section className="min-w-0 flex-[1_1_260px]" aria-label="Your numbers">
+          <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-7">
+            {figures.map((figure) => (
+              <div key={figure.label} className="flex flex-col-reverse">
+                <dt className="mt-1.5 text-[15px] text-muted-foreground">{figure.label}</dt>
+                <dd className="m-0 text-[44px] font-extrabold leading-none tracking-[-0.03em]">
+                  {isLoading ? <span className="inline-block h-10 w-12 animate-pulse rounded-md bg-secondary" /> : figure.value}
+                </dd>
               </div>
-              <p className="text-3xl font-bold text-foreground">
-                {isLoading ? <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /> : stat.value ?? '0'}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Quick Actions */}
-        <div>
-          <h2 className="text-2xl font-bold text-foreground mb-4">Quick Actions</h2>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {actions.map((action) => (
-              <Link
-                key={action.title}
-                href={action.href}
-                className="group rounded-xl border border-border bg-card p-6 transition-all hover:border-primary/50 hover:shadow-lg"
-              >
-                <div className="mb-4 inline-flex p-3 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                  <action.icon className="h-6 w-6" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground mb-2">{action.title}</h3>
-                <p className="text-sm text-muted-foreground mb-4">{action.description}</p>
-                <div className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                  {action.cta}
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </div>
-              </Link>
             ))}
-          </div>
-        </div>
+          </dl>
+        </section>
 
-        {/* Getting Started Tip */}
-        <div className="rounded-xl border border-border bg-muted/50 p-6">
-          <div className="flex items-start gap-4">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
-              <Compass className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-foreground mb-1">Getting Started</h3>
-              <p className="text-sm text-muted-foreground">
-                Start with <Link href="/dashboard/upload" className="font-semibold text-primary hover:underline">Upload Resume</Link>, then run <Link href="/dashboard/analysis" className="font-semibold text-primary hover:underline">Analysis</Link>, and finish with <Link href="/dashboard/cover-letter" className="font-semibold text-primary hover:underline">Cover Letter</Link>.
-              </p>
-            </div>
-          </div>
-        </div>
+        {/* Other tools */}
+        <nav className="min-w-0 flex-[1.6_1_420px]" aria-label="Tools">
+          <ul className="m-0 list-none p-0">
+            {tools.map((tool) => (
+              <li key={tool.href} className="border-b border-border last:border-b-0">
+                <Link href={tool.href} className="group flex items-center justify-between gap-4 py-4">
+                  <span className="min-w-0">
+                    <span className="block text-lg font-bold group-hover:text-covered-foreground">{tool.title}</span>
+                    <span className="block text-[15px] text-muted-foreground">{tool.description}</span>
+                  </span>
+                  <span className="shrink-0 text-[15px] font-semibold text-muted-foreground group-hover:text-foreground">Open</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </div>
   )

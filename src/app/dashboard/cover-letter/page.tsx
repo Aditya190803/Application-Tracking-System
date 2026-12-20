@@ -1,20 +1,7 @@
 'use client'
 
 import { useUser } from '@stackframe/stack'
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle,
-  Clock,
-  Compass,
-  Copy,
-  Download,
-  FileEdit,
-  FileText,
-  Loader2,
-  RefreshCw,
-  Sparkles,
-} from 'lucide-react'
+import { AlertCircle, CheckCircle, Clock, Compass, Copy, Download, FileEdit, FileText, Loader2, RefreshCw, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
@@ -330,28 +317,21 @@ export default function CoverLetterPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:px-10">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-[-110px] top-12 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
-        <div className="absolute right-[-80px] top-1/4 h-96 w-96 rounded-full bg-chart-3/20 blur-3xl" />
-      </div>
+    <div className="px-5 pb-20 pt-8 sm:px-6">
 
-      <div className="relative mx-auto max-w-7xl space-y-6">
-        <section className="rounded-[2rem] border border-border/70 bg-card/85 p-6 shadow-2xl shadow-border/20 backdrop-blur sm:p-8 lg:p-10">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5" />
-            Letter Studio
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Cover letter generator</h1>
-          <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Generate role-specific letters from your resume, job details, and style preferences.
+      <div className="mx-auto max-w-6xl space-y-8">
+        <section>
+          
+          <h1 className="text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-tight tracking-[-0.02em] text-foreground">Write a cover letter</h1>
+          <p className="mt-2 max-w-[38em] text-[17px] leading-relaxed text-muted-foreground">
+            Pick a resume, paste the job, and choose a tone and length. You can edit, copy or download the letter after.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/how-it-works" className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-background px-4 py-2.5 text-sm font-semibold text-foreground">
+            <Link href="/how-it-works" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-[15px] font-semibold text-foreground hover:border-foreground">
               <Compass className="h-4 w-4" />
               How it works
             </Link>
-            <Link href="/dashboard/history" className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-background px-4 py-2.5 text-sm font-semibold text-foreground">
+            <Link href="/dashboard/history" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-[15px] font-semibold text-foreground hover:border-foreground">
               <Clock className="h-4 w-4" />
               Review history
             </Link>
@@ -368,9 +348,9 @@ export default function CoverLetterPage() {
         ) : (
           <div className="grid gap-6 lg:grid-cols-5">
             <section className="space-y-6 lg:col-span-3">
-              <div className="rounded-3xl border border-border/70 bg-card/90 p-6 shadow-xl shadow-border/20 backdrop-blur sm:p-8">
+              <div className="rounded-[18px] bg-card p-6 sm:p-8">
                 <div className="mb-6 flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-secondary text-foreground">
                     <FileText className="h-5 w-5" />
                   </div>
                   <h2 className="text-lg font-bold text-foreground">Job details</h2>
@@ -378,26 +358,26 @@ export default function CoverLetterPage() {
 
                 {recentAnalyses.length > 0 && !coverLetter && (
                   <div className="mb-6">
-                    <p className="mb-3 ml-1 flex items-center text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      <Clock className="mr-1.5 h-3.5 w-3.5" /> Recent analyses
+                    <p className="mb-2 flex items-center text-[15px] font-semibold text-foreground">
+                      <Clock className="mr-1.5 h-3.5 w-3.5" /> Recent scans
                     </p>
                     <div className="flex flex-col gap-2">
                       {recentAnalyses.map((analysis) => (
                         <button
                           key={analysis.id}
                           onClick={() => applyAnalysisData(analysis)}
-                          className="group flex items-center justify-between rounded-xl border border-border/55 bg-background/80 px-4 py-3 text-left transition-all hover:-translate-y-0.5 hover:border-border hover:bg-background"
+                          className="group flex items-center justify-between rounded-[12px] border border-border bg-background px-4 py-3 text-left transition-colors hover:border-foreground"
                         >
                           <div className="min-w-0 flex-1 pr-4">
                             <span className="block truncate text-sm font-bold text-foreground">
-                              {analysis.jobTitle && analysis.companyName ? `${analysis.jobTitle} at ${analysis.companyName}` : analysis.jobTitle ? analysis.jobTitle : (analysis.resumeName ? `Analysis for ${analysis.resumeName}` : 'Resume Analysis')}
+                              {analysis.jobTitle && analysis.companyName ? `${analysis.jobTitle} at ${analysis.companyName}` : analysis.jobTitle ? analysis.jobTitle : (analysis.resumeName ? `Scan of ${analysis.resumeName}` : 'Resume scan')}
                             </span>
                             <span className="truncate text-xs font-medium text-muted-foreground">
                               {new Date(analysis.createdAt).toLocaleDateString()}
                             </span>
                           </div>
-                          <div className="flex items-center whitespace-nowrap text-xs font-bold text-primary opacity-80 transition-opacity group-hover:opacity-100">
-                            Use details <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                          <div className="flex items-center whitespace-nowrap text-sm font-semibold text-covered-foreground">
+                            Use these details
                           </div>
                         </button>
                       ))}
@@ -407,7 +387,7 @@ export default function CoverLetterPage() {
 
                 {recentCoverLetters.length > 0 && !coverLetter && (
                   <div className="mb-6">
-                    <p className="mb-3 ml-1 flex items-center text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <p className="mb-2 flex items-center text-[15px] font-semibold text-foreground">
                       <FileEdit className="mr-1.5 h-3.5 w-3.5" /> Recent cover letters
                     </p>
                     <div className="flex flex-col gap-2">
@@ -415,7 +395,7 @@ export default function CoverLetterPage() {
                         <button
                           key={cl.id}
                           onClick={() => loadPastCoverLetter(cl)}
-                          className="group flex items-center justify-between rounded-xl border border-border/55 bg-background/80 px-4 py-3 text-left transition-all hover:-translate-y-0.5 hover:border-border hover:bg-background"
+                          className="group flex items-center justify-between rounded-[12px] border border-border bg-background px-4 py-3 text-left transition-colors hover:border-foreground"
                         >
                           <div className="min-w-0 flex-1 pr-4">
                             <span className="block truncate text-sm font-bold text-foreground">
@@ -425,8 +405,8 @@ export default function CoverLetterPage() {
                               {new Date(cl.createdAt).toLocaleDateString()}
                             </span>
                           </div>
-                          <div className="flex items-center whitespace-nowrap text-xs font-bold text-primary opacity-80 transition-opacity group-hover:opacity-100">
-                            Open <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                          <div className="flex items-center whitespace-nowrap text-sm font-semibold text-covered-foreground">
+                            Open
                           </div>
                         </button>
                       ))}
@@ -436,7 +416,7 @@ export default function CoverLetterPage() {
 
                 <div className="mb-6 grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <label className="ml-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">Company name</label>
+                    <label className="text-[15px] font-semibold text-foreground">Company name</label>
                     <Input
                       aria-label="Company name"
                       value={companyName}
@@ -445,11 +425,11 @@ export default function CoverLetterPage() {
                         setCompanyName(e.target.value)
                       }}
                       placeholder="e.g., Google"
-                      className="rounded-xl border-border/80 bg-background/80 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/45"
+                      
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="ml-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">Job title</label>
+                    <label className="text-[15px] font-semibold text-foreground">Job title</label>
                     <Input
                       aria-label="Job title"
                       value={jobTitle}
@@ -458,13 +438,13 @@ export default function CoverLetterPage() {
                         setJobTitle(e.target.value)
                       }}
                       placeholder="e.g., Software Engineer"
-                      className="rounded-xl border-border/80 bg-background/80 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/45"
+                      
                     />
                   </div>
                 </div>
 
                 <div className="mb-6 space-y-2">
-                  <label className="ml-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">Job description</label>
+                  <label className="text-[15px] font-semibold text-foreground">Job description</label>
                   <Textarea
                     aria-label="Job description"
                     value={jobDescription}
@@ -473,29 +453,29 @@ export default function CoverLetterPage() {
                       setJobDescription(e.target.value)
                     }}
                     placeholder="Paste the job description here..."
-                    className="min-h-[280px] resize-none rounded-2xl border-border/80 bg-background/80 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/45"
+                    className="min-h-[280px] resize-y leading-relaxed"
                   />
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    {jobDescription.length} characters  |  {draftStatus === 'saving' ? 'Saving draft...' : draftStatus === 'saved' ? 'Draft saved' : 'Draft idle'}
+                  <span className="text-sm text-muted-foreground">
+                    {jobDescription.length.toLocaleString()} characters. {draftStatus === 'saving' ? 'Saving draft…' : draftStatus === 'saved' ? 'Draft saved.' : ''}
                   </span>
                   <Button
                     type="button"
                     onClick={handleGenerate}
                     disabled={isGenerating || !jobDescription.trim() || !resumeText}
-                    className="h-11 rounded-xl bg-primary px-7 font-bold text-primary-foreground shadow-lg shadow-primary/20"
+                    size="lg"
                   >
                     {isGenerating ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Generating...
+                        Writing…
                       </>
                     ) : (
                       <>
                         <Sparkles className="mr-2 h-4 w-4" />
-                        Generate Cover Letter
+                        Generate cover letter
                       </>
                     )}
                   </Button>
@@ -503,25 +483,25 @@ export default function CoverLetterPage() {
               </div>
 
               {error && (
-                <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50/90 p-4 shadow-sm">
+                <div className="flex flex-col gap-3 rounded-[14px] bg-missing p-4">
                   <div className="flex items-center gap-3">
-                    <AlertCircle className="h-5 w-5 text-red-600" />
-                    <p className="font-bold text-red-700">{error}</p>
+                    <AlertCircle className="h-5 w-5 text-missing-foreground" />
+                    <p className="font-bold text-missing-foreground">{error}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button
                       type="button"
                       variant="outline"
-                      className="btn-secondary"
+                     
                       onClick={() => setJobDescription((prev) => prev.slice(0, 3000))}
                     >
-                      Try shorter description
+                      Shorten the job description
                     </Button>
                     <Link href="/dashboard/analysis">
-                      <Button variant="outline" className="btn-secondary">Use last analysis</Button>
+                      <Button variant="outline">Use your last scan</Button>
                     </Link>
                     <Link href="/dashboard/upload">
-                      <Button variant="outline" className="btn-secondary">Re-upload resume</Button>
+                      <Button variant="outline">Upload the resume again</Button>
                     </Link>
                   </div>
                 </div>
@@ -529,9 +509,9 @@ export default function CoverLetterPage() {
             </section>
 
             <aside className="space-y-6 lg:col-span-2 lg:sticky lg:top-6 lg:self-start">
-              <section className="relative z-30 rounded-3xl border border-border/70 bg-card/90 p-6 shadow-lg shadow-border/20 backdrop-blur sm:p-8">
+              <section className="relative z-30 rounded-[18px] bg-card p-6 sm:p-8">
                 <div className="mb-6 flex items-center gap-3">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${resumeText ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}`}>
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-[12px] ${resumeText ? 'bg-secondary text-foreground' : 'bg-muted text-muted-foreground'}`}>
                     {resumeText ? (
                       <CheckCircle className="h-5 w-5" />
                     ) : (
@@ -548,12 +528,12 @@ export default function CoverLetterPage() {
                 />
               </section>
 
-              <section className="relative z-10 rounded-3xl border border-border/70 bg-card/90 p-6 shadow-lg shadow-border/20 backdrop-blur sm:p-8">
+              <section className="relative z-10 rounded-[18px] bg-card p-6 sm:p-8">
                 <h2 className="mb-6 text-lg font-bold text-foreground">Preferences</h2>
 
                 <div className="space-y-6">
                   <div>
-                    <label className="mb-3 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Tone</label>
+                    <label className="mb-2 block text-[15px] font-semibold text-foreground">Tone</label>
                     <div className="grid grid-cols-1 gap-2">
                       {TONE_OPTIONS.map((option) => (
                         <button
@@ -563,13 +543,13 @@ export default function CoverLetterPage() {
                             setDraftStatus('saving')
                             setTone(option.value)
                           }}
-                          className={`rounded-xl border px-4 py-3 text-left text-sm font-bold transition-all ${tone === option.value
-                            ? 'border-primary/40 bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                            : 'border-border/60 bg-background/80 text-foreground/85 hover:border-border'
+                          className={`rounded-[12px] border px-4 py-3 text-left text-sm font-bold transition-all ${tone === option.value
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border bg-card text-foreground hover:border-foreground'
                             }`}
                         >
                           {option.label}
-                          <span className={`mt-0.5 block text-[10px] font-medium opacity-75 ${tone === option.value ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                          <span className={`mt-0.5 block text-xs font-medium opacity-75 ${tone === option.value ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                             {option.description}
                           </span>
                         </button>
@@ -578,7 +558,7 @@ export default function CoverLetterPage() {
                   </div>
 
                   <div>
-                    <label className="mb-3 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Length</label>
+                    <label className="mb-2 block text-[15px] font-semibold text-foreground">Length</label>
                     <div className="grid grid-cols-1 gap-2">
                       {LENGTH_OPTIONS.map((option) => (
                         <button
@@ -588,13 +568,13 @@ export default function CoverLetterPage() {
                             setDraftStatus('saving')
                             setLength(option.value)
                           }}
-                          className={`rounded-xl border px-4 py-3 text-left text-sm font-bold transition-all ${length === option.value
-                            ? 'border-primary/40 bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                            : 'border-border/60 bg-background/80 text-foreground/85 hover:border-border'
+                          className={`rounded-[12px] border px-4 py-3 text-left text-sm font-bold transition-all ${length === option.value
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border bg-card text-foreground hover:border-foreground'
                             }`}
                         >
                           {option.label}
-                          <span className={`mt-0.5 block text-[10px] font-medium opacity-75 ${length === option.value ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                          <span className={`mt-0.5 block text-xs font-medium opacity-75 ${length === option.value ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                             {option.description}
                           </span>
                         </button>
@@ -608,18 +588,17 @@ export default function CoverLetterPage() {
         )}
 
         {coverLetter && (
-          <section className="rounded-[2rem] border border-border/70 bg-card/90 p-6 shadow-2xl shadow-border/15 backdrop-blur sm:p-10">
+          <section className="rounded-[18px] bg-card p-6 sm:p-10">
             <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary shadow-lg shadow-primary/20">
+                <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-secondary text-foreground">
                   <Sparkles className="h-6 w-6" />
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-foreground">Your cover letter</h2>
-                  <p className="text-sm font-medium text-muted-foreground">AI-generated and tailored to your application</p>
-                  <Link href="/dashboard/history" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-foreground">
-                    Save and review in history
-                    <ArrowRight className="h-4 w-4" />
+                  <p className="text-[15px] text-muted-foreground">Written for this job from your resume. Read it through before you send it.</p>
+                  <Link href="/dashboard/history" className="mt-2 inline-flex text-[15px] font-semibold underline underline-offset-4 hover:text-covered-foreground">
+                    See it in History
                   </Link>
                 </div>
               </div>
@@ -627,24 +606,24 @@ export default function CoverLetterPage() {
                 <Button
                   variant="outline"
                   onClick={handleCopy}
-                  className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
+                 
                 >
                   {copied ? (
                     <>
                       <CheckCircle className="mr-2 h-4 w-4 text-foreground" />
-                      Copied!
+                      Copied
                     </>
                   ) : (
                     <>
                       <Copy className="mr-2 h-4 w-4" />
-                      Copy Text
+                      Copy text
                     </>
                   )}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={handleDownload}
-                  className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
+                 
                 >
                   <Download className="mr-2 h-4 w-4" />
                   Download .txt
@@ -652,26 +631,26 @@ export default function CoverLetterPage() {
                 <Button
                   variant="outline"
                   onClick={handleCopyMarkdown}
-                  className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
+                 
                 >
                   <Copy className="mr-2 h-4 w-4" />
-                  Copy Markdown
+                  Copy as Markdown
                 </Button>
                 <Button
                   variant="outline"
                   onClick={handleExportPdf}
-                  className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
+                 
                 >
                   <Download className="mr-2 h-4 w-4" />
-                  Export PDF
+                  Download PDF
                 </Button>
                 <Button
                   variant="outline"
                   onClick={handleExportDocx}
-                  className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
+                 
                 >
                   <Download className="mr-2 h-4 w-4" />
-                  Export DOCX
+                  Download .docx
                 </Button>
                 <Button
                   variant="outline"
@@ -680,16 +659,16 @@ export default function CoverLetterPage() {
                     router.replace('/dashboard/cover-letter')
                   }}
                   disabled={isGenerating}
-                  className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
+                 
                 >
                   <RefreshCw className="mr-2 h-4 w-4" />
-                  New Letter
+                  New letter
                 </Button>
               </div>
             </div>
 
-            <div className="min-h-[400px] rounded-3xl border border-border/60 bg-background/80 p-6 sm:p-8">
-              <pre className="whitespace-pre-wrap font-sans text-lg leading-relaxed text-foreground/90 selection:bg-primary selection:text-white">
+            <div className="min-h-[400px] rounded-[14px] border border-border bg-background p-6 sm:p-10">
+              <pre className="max-w-[42em] whitespace-pre-wrap font-sans text-[17px] leading-[1.7] text-foreground">
                 {coverLetter}
               </pre>
             </div>

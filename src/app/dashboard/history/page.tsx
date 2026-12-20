@@ -1,16 +1,6 @@
 'use client'
 
-import {
-  ArrowRight,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  FileEdit,
-  FileText,
-  Inbox,
-  Loader2,
-  Target,
-} from 'lucide-react'
+import { ChevronDown, ChevronUp, FileEdit, FileText, Inbox, Loader2, Target } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 
@@ -48,11 +38,11 @@ export default function HistoryPage() {
   const getAnalysisLabel = (analysisType: string) => {
     switch (analysisType) {
       case 'match':
-        return 'Match Score'
+        return 'Match scan'
       case 'ats':
-        return 'ATS Check'
+        return 'ATS check'
       case 'skills':
-        return 'Skills Analysis'
+        return 'Skills scan'
       default:
         return analysisType.charAt(0).toUpperCase() + analysisType.slice(1)
     }
@@ -112,29 +102,24 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent p-8">
+    <div className="px-5 pb-20 pt-8 sm:px-6">
       <div className="max-w-4xl mx-auto">
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 rounded-xl bg-primary text-white shadow-lg shadow-border/10">
-              <Clock className="w-5 h-5" />
-            </div>
-            <h1 className="text-2xl font-bold text-foreground">History</h1>
-          </div>
-          <p className="text-muted-foreground font-medium ml-12">Your past analyses, generated cover letters, and resumes.</p>
+        <div className="mb-6">
+          <h1 className="text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-tight tracking-[-0.02em] text-foreground">History</h1>
+          <p className="mt-2 text-[17px] text-muted-foreground">Every scan, cover letter and tailored resume you&apos;ve made.</p>
         </div>
 
         <HistoryFilterTabs filter={filter} onChange={setFilter} />
 
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100">
-            <p className="text-sm font-semibold text-red-700">Failed to load history: {error}</p>
-            <div className="mt-3 flex items-center gap-2">
-              <Button variant="outline" className="btn-secondary" onClick={() => void refresh()}>
+          <div role="alert" className="mb-6 p-4 rounded-[12px] bg-missing">
+            <p className="text-sm font-semibold text-missing-foreground">History didn&apos;t load: {error}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button variant="outline" onClick={() => void refresh()}>
                 Retry
               </Button>
               <Link href="/dashboard/upload">
-                <Button variant="outline" className="btn-secondary">Re-upload Resume</Button>
+                <Button variant="outline">Upload the resume again</Button>
               </Link>
             </div>
           </div>
@@ -142,31 +127,31 @@ export default function HistoryPage() {
 
         {filteredHistory.length === 0 ? (
           <div className="text-center py-20">
-            <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-6">
-              <Inbox className="w-8 h-8 text-muted-foreground" />
+            <div className="w-14 h-14 rounded-[12px] bg-secondary flex items-center justify-center mx-auto mb-5">
+              <Inbox className="w-6 h-6 text-muted-foreground" />
             </div>
             <h2 className="text-xl font-bold text-foreground mb-2">No history yet</h2>
-            <p className="text-muted-foreground font-medium mb-6 max-w-sm mx-auto">
+            <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
               {filter === 'analysis'
-                ? 'Run your first resume analysis to see it here.'
+                ? 'Your scans will show up here.'
                 : filter === 'cover-letter'
-                  ? 'Generate your first cover letter to see it here.'
+                  ? 'Your cover letters will show up here.'
                   : filter === 'resume'
-                    ? 'Build your first tailored resume to see it here.'
-                    : 'Start by running a resume analysis, generating a cover letter, or building a resume.'}
+                    ? 'Your tailored resumes will show up here.'
+                    : 'Scan your resume against a job to get started.'}
             </p>
-            <div className="flex items-center justify-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               <Link href="/dashboard/analysis">
-                <Button className="btn-primary">Run Analysis</Button>
+                <Button>Start a scan</Button>
               </Link>
               <Link href="/dashboard/cover-letter">
-                <Button variant="outline" className="btn-secondary">Use Last Analysis</Button>
+                <Button variant="outline">Write a cover letter</Button>
               </Link>
             </div>
           </div>
         ) : (
           <>
-            <div className="space-y-3">
+            <div className="overflow-hidden rounded-[14px] bg-card">
               {filteredHistory.map((item) => {
                 const isExpanded = expandedId === item.id
                 const score = item.type === 'analysis' ? parseScoreFromResult(item.result) : null
@@ -174,12 +159,12 @@ export default function HistoryPage() {
                 return (
                   <div
                     key={item.id}
-                    className="group bg-card border border-border rounded-2xl shadow-sm hover:shadow-md hover:border-border/80 transition-all duration-200"
+                    className="border-b border-border last:border-b-0"
                   >
-                    <button onClick={() => toggleExpand(item.id)} className="w-full flex items-center gap-4 p-5 text-left">
+                    <button onClick={() => toggleExpand(item.id)} aria-expanded={isExpanded} className="w-full flex items-center gap-4 p-4 text-left hover:bg-background sm:p-5">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                          item.type === 'analysis' ? 'bg-primary text-white' : item.type === 'resume' ? 'bg-emerald-100 text-emerald-700' : 'bg-muted text-foreground/80'
+                        className={`w-10 h-10 rounded-[12px] flex items-center justify-center flex-shrink-0 ${
+                          'bg-secondary text-foreground'
                         }`}
                       >
                         {item.type === 'analysis' ? <Target className="w-5 h-5" /> : item.type === 'resume' ? <FileText className="w-5 h-5" /> : <FileEdit className="w-5 h-5" />}
@@ -188,25 +173,17 @@ export default function HistoryPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider ${
-                              item.type === 'analysis'
-                                ? 'bg-primary text-white'
-                                : item.type === 'resume'
-                                  ? 'bg-emerald-100 text-emerald-700'
-                                  : 'bg-muted text-foreground/80'
-                            }`}
+                            className="text-sm font-semibold text-muted-foreground"
                           >
-                            {item.type === 'analysis' ? getAnalysisLabel((item as HistoryAnalysisItem).analysisType) : item.type === 'resume' ? 'Resume' : 'Cover Letter'}
+                            {item.type === 'analysis' ? getAnalysisLabel((item as HistoryAnalysisItem).analysisType) : item.type === 'resume' ? 'Resume' : 'Cover letter'}
                           </span>
 
                           {score !== null && (
                             <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold ${
+                              className={`inline-flex items-center px-2 py-0.5 rounded-[4px] text-sm font-bold ${
                                 score >= 80
-                                  ? 'bg-emerald-50 text-emerald-700'
-                                  : score >= 60
-                                    ? 'bg-amber-50 text-amber-700'
-                                    : 'bg-red-50 text-red-700'
+                                  ? 'bg-covered text-covered-foreground'
+                                  : 'bg-missing text-missing-foreground'
                               }`}
                             >
                               {score}% match
@@ -214,30 +191,30 @@ export default function HistoryPage() {
                           )}
                         </div>
 
-                        <p className="text-sm font-semibold text-foreground truncate">
+                        <p className="text-[16px] font-bold text-foreground truncate">
                           {item.type === 'analysis'
                             ? item.jobTitle && item.companyName
-                              ? `Analysis — ${item.jobTitle} at ${item.companyName}`
+                              ? `${item.jobTitle}, ${item.companyName}`
                               : item.jobTitle
-                                ? `Analysis — ${item.jobTitle}`
+                                ? item.jobTitle
                                 : item.resumeName
-                                  ? `Analysis for ${item.resumeName}`
-                                  : 'Resume Analysis'
+                                  ? `Scan of ${item.resumeName}`
+                                  : 'Resume scan'
                             : item.type === 'resume'
                               ? item.jobTitle && item.companyName
-                                ? `Resume — ${item.jobTitle} at ${item.companyName}`
+                                ? `${item.jobTitle}, ${item.companyName}`
                                 : item.resumeName
-                                  ? `Resume — ${item.resumeName}`
-                                  : 'Tailored Resume'
+                                  ? item.resumeName
+                                  : 'Tailored resume'
                             : item.companyName
-                              ? `Cover Letter — ${item.companyName}`
+                              ? item.companyName
                               : item.resumeName
-                                ? `Cover Letter — ${item.resumeName}`
-                                : 'Cover Letter'}
+                                ? item.resumeName
+                                : 'Cover letter'}
                         </p>
 
                         {(item.type === 'analysis' || item.type === 'resume') && (
-                          <p className="text-xs text-muted-foreground font-medium truncate mt-0.5">
+                          <p className="text-sm text-muted-foreground truncate mt-0.5">
                             <FileText className="w-3 h-3 inline mr-1" />
                             {item.resumeName || 'Resume'}
                           </p>
@@ -245,7 +222,7 @@ export default function HistoryPage() {
                       </div>
 
                       <div className="flex items-center gap-3 flex-shrink-0">
-                        <span className="text-xs font-semibold text-muted-foreground">{formatDate(item.createdAt)}</span>
+                        <span className="hidden text-sm text-muted-foreground sm:inline">{formatDate(item.createdAt)}</span>
                         {isExpanded ? (
                           <ChevronUp className="w-4 h-4 text-muted-foreground" />
                         ) : (
@@ -255,19 +232,19 @@ export default function HistoryPage() {
                     </button>
 
                     {isExpanded && (
-                      <div className="px-5 pb-5 pt-0 border-t border-border/50 mt-0">
+                      <div className="px-5 pb-5 pt-0 border-t border-border mt-0">
                         <div className="pt-4">
-                          <p className="text-sm text-muted-foreground font-semibold mb-2 uppercase tracking-wider">
-                            {item.type === 'analysis' ? 'Analysis Result' : item.type === 'resume' ? 'Generated Resume' : 'Generated Letter'}
+                          <p className="text-sm text-muted-foreground font-semibold mb-2">
+                            {item.type === 'analysis' ? 'Scan result' : item.type === 'resume' ? 'Tailored resume' : 'Cover letter'}
                           </p>
-                          <div className="p-4 rounded-xl bg-background border border-border/50 max-h-72 overflow-y-auto">
+                          <div className="p-4 rounded-[12px] bg-background border border-border max-h-72 overflow-y-auto">
                             <p className="text-sm text-foreground/80 font-medium leading-relaxed whitespace-pre-wrap">
                               {getPreview(item.result)}
                               {item.result.length > 200 && '...'}
                             </p>
                           </div>
-                          <div className="flex items-center justify-between mt-4">
-                            <span className="text-xs text-muted-foreground font-medium">
+                          <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
+                            <span className="text-sm text-muted-foreground">
                               {new Date(item.createdAt).toLocaleString('en-US', {
                                 weekday: 'short',
                                 month: 'short',
@@ -278,10 +255,9 @@ export default function HistoryPage() {
                               })}
                             </span>
                             <Link href={getDestinationHref(item)}>
-                              <Button variant="outline" className="btn-secondary text-xs h-8 px-3">
-                                {item.type === 'analysis' ? 'Open Analysis' : item.type === 'resume' ? 'Open Resume' : 'Open Letter'}
-                                <ArrowRight className="w-3 h-3 ml-1" />
-                              </Button>
+                              <Button variant="outline" size="sm">
+                                {item.type === 'analysis' ? 'Open scan' : item.type === 'resume' ? 'Open resume' : 'Open letter'}
+                                                              </Button>
                             </Link>
                           </div>
                         </div>
@@ -296,17 +272,17 @@ export default function HistoryPage() {
               <div className="mt-6 flex justify-center">
                 <Button
                   variant="outline"
-                  className="btn-secondary"
+                 
                   disabled={isLoadingMore}
                   onClick={() => void loadMore()}
                 >
                   {isLoadingMore ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Loading...
+                      Loading…
                     </>
                   ) : (
-                    'Load More'
+                    'Load more'
                   )}
                 </Button>
               </div>
@@ -315,7 +291,7 @@ export default function HistoryPage() {
         )}
 
         {filteredHistory.length > 0 && (
-          <div className="mt-8 text-center text-sm text-muted-foreground font-medium">
+          <div className="mt-6 text-center text-sm text-muted-foreground">
             Showing {filteredHistory.length} {filteredHistory.length === 1 ? 'item' : 'items'}
             {filter !== 'all' && ' (filtered)'}
           </div>

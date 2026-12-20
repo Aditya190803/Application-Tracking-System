@@ -1,32 +1,31 @@
 import "./globals.css";
 
+import { StackProvider, StackTheme } from "@stackframe/stack";
 import type { Metadata } from "next";
-import { Fira_Code,Oxanium } from "next/font/google";
+import { Fira_Code, Schibsted_Grotesk } from "next/font/google";
+import { Suspense } from "react";
 
-import { Sidebar, TopNav } from "@/components/layout";
+import { ConvexClientProvider } from "@/components/ConvexClientProvider";
+import { TopNav } from "@/components/layout";
+import { ToastProvider } from "@/components/ui/toast";
+import { stackServerApp } from "@/stack/server";
 
-const fontSans = Oxanium({
-  variable: "--font-oxanium",
+const fontSans = Schibsted_Grotesk({
+  variable: "--font-schibsted",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const fontMono = Fira_Code({
   variable: "--font-fira-code",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "ATS - Application Tracking System",
   description: "Optimize your resume with AI-powered analysis, keyword extraction, ATS compatibility scoring, and cover letter generation.",
 };
-
-import { StackProvider, StackTheme } from "@stackframe/stack";
-import { Suspense } from "react";
-
-import { BackgroundAnimation } from "@/components/common/BackgroundAnimation";
-import { ConvexClientProvider } from "@/components/ConvexClientProvider";
-import { ToastProvider } from "@/components/ui/toast";
-import { stackServerApp } from "@/stack/server";
 
 export default function RootLayout({
   children,
@@ -42,18 +41,10 @@ export default function RootLayout({
           <StackProvider app={stackServerApp}>
             <StackTheme>
               <ToastProvider>
-                <div className="min-h-screen relative">
-                  <BackgroundAnimation />
+                <div className="min-h-screen">
                   <Suspense fallback={null}>
-                    <div className="flex flex-col">
-                      <TopNav />
-                      <div className="flex">
-                        <Sidebar />
-                        <main className="flex-1">
-                          {children}
-                        </main>
-                      </div>
-                    </div>
+                    <TopNav />
+                    <main>{children}</main>
                   </Suspense>
                 </div>
               </ToastProvider>
