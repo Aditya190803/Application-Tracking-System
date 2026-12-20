@@ -161,7 +161,7 @@ export default function HistoryPage() {
                     key={item.id}
                     className="border-b border-border last:border-b-0"
                   >
-                    <button onClick={() => toggleExpand(item.id)} aria-expanded={isExpanded} className="w-full flex items-center gap-4 p-4 text-left hover:bg-background sm:p-5">
+                    <button onClick={() => toggleExpand(item.id)} aria-expanded={isExpanded} className="w-full flex items-center gap-4 p-4 text-left hover:bg-background focus-visible:outline-offset-[-2px] sm:p-5">
                       <div
                         className={`w-10 h-10 rounded-[12px] flex items-center justify-center flex-shrink-0 ${
                           'bg-secondary text-foreground'

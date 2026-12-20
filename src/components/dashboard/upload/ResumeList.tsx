@@ -32,7 +32,7 @@ export function ResumeList({ resumes, onDelete }: ResumeListProps) {
               <div className="w-10 h-10 shrink-0 rounded-[10px] bg-secondary flex items-center justify-center text-muted-foreground">
                 <FileText className="w-5 h-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="truncate font-bold text-foreground">{resume.name}</p>
                 <p className="text-sm text-muted-foreground">
                   {new Date(resume._creationTime).toLocaleDateString()}

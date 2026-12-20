@@ -248,7 +248,7 @@ export default function ResumeBuilderStep1Page() {
                 {isInitializing || resumesLoading ? (
                   <p className="text-sm text-muted-foreground">Loading your scans…</p>
                 ) : recentAnalyses.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No scans yet. Run a scan first, or use the manual tab.</p>
+                  <p className="text-sm text-muted-foreground">No recent scans found. Run a new scan, or pick a resume and job instead.</p>
                 ) : (
                   recentAnalyses.map((analysis) => {
                     const resumeExists = resumes.some((item) => item.name === analysis.resumeName)

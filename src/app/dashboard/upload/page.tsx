@@ -194,7 +194,7 @@ export default function UploadPage() {
                   <div className="w-12 h-12 shrink-0 rounded-[12px] bg-covered text-covered-foreground flex items-center justify-center">
                     <CheckCircle className="w-6 h-6" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="truncate font-bold text-foreground">{file.name}</p>
                     <p className="text-sm text-muted-foreground font-medium">{file.pages} page{file.pages !== 1 ? 's' : ''} • read</p>
                   </div>
