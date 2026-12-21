@@ -104,8 +104,8 @@ export default function HomePage() {
       </section>
 
       {/* What a scan gives you */}
-      <section className="bg-ink px-5 py-20 text-ink-foreground sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap gap-x-16 gap-y-12">
+      <section className="bg-ink py-20 text-ink-foreground">
+        <div className="mx-auto flex max-w-6xl flex-wrap gap-x-16 gap-y-12 px-5 sm:px-6">
           <div className="min-w-0 flex-[1_1_320px]">
             <h2 className="mb-4 text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
               One scan, three answers.
@@ -173,8 +173,8 @@ export default function HomePage() {
       </section>
 
       {/* Close */}
-      <section className="px-5 pb-24 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 rounded-[18px] bg-card px-7 py-10 sm:px-10">
+      <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-6 rounded-[18px] bg-card px-7 py-10 sm:px-10">
           <h2 className="m-0 max-w-[18em] text-[clamp(1.75rem,3vw,2.25rem)] font-extrabold leading-tight tracking-[-0.02em]">
             Have a job posting open? Scan it now.
           </h2>
