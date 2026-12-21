@@ -54,7 +54,7 @@ describe('/dashboard/analysis page flow', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Select Resume' }))
     await userEvent.type(screen.getByRole('textbox', { name: /job description/i }), 'Job description text')
-    await userEvent.click(screen.getByRole('button', { name: /Analyze Match/i }))
+    await userEvent.click(screen.getByRole('button', { name: /Scan my resume/i }))
 
     await waitFor(() => {
       expect(mockPush).toHaveBeenCalledWith('/dashboard/analysis/new')

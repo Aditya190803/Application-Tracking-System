@@ -1,132 +1,78 @@
-import { ArrowRight, CheckCircle2, Compass, FileText, Sparkles, Target } from 'lucide-react'
 import Link from 'next/link'
+
+import { SiteFooter } from '@/components/layout'
 
 const workflowSteps = [
   {
-    id: '01',
-    title: 'Collect your base resume',
-    description: 'Upload one strong PDF resume. Parsed content becomes reusable across all role-specific flows.',
+    title: 'Add your base resume',
+    description: 'Upload one strong PDF resume. We keep its text, so you can reuse it for every job you scan.',
     href: '/dashboard/upload',
-    cta: 'Open Upload',
-    icon: FileText,
+    cta: 'Add a resume',
   },
   {
-    id: '02',
-    title: 'Run role-targeted analysis',
-    description: 'Paste full job requirements to get score, strengths, gaps, and prioritized recommendation output.',
+    title: 'Scan it against a job',
+    description: 'Paste the full job posting. You get a match score, strengths, gaps, and the edits to make first.',
     href: '/dashboard/analysis',
-    cta: 'Open Analysis',
-    icon: Target,
+    cta: 'Start a scan',
   },
   {
-    id: '03',
-    title: 'Generate final letter assets',
-    description: 'Use the same context to generate cover letters and export in formats needed for applications.',
+    title: 'Write the cover letter',
+    description: 'Use the same resume and posting to write a cover letter, then export it in the format the application asks for.',
     href: '/dashboard/cover-letter',
-    cta: 'Open Cover Letter',
-    icon: Sparkles,
+    cta: 'Write a cover letter',
   },
 ]
 
 const checklist = [
-  'Use complete job descriptions, not short summaries.',
-  'Keep role title and company name in the same input.',
-  'Re-run analysis after each resume revision.',
-  'Use history to compare and reuse best outputs.',
+  'Paste the complete job posting, not a short summary.',
+  'Keep the role title and company name in the posting you paste.',
+  'Scan again after each change to your resume.',
+  'Use History to compare jobs and reuse your best letters.',
 ]
 
-export default function DashboardHowItWorksPage() {
+export default function HowItWorksPage() {
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:px-10">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-[-120px] top-8 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
-        <div className="absolute right-0 top-2/3 h-96 w-96 rounded-full bg-chart-3/20 blur-3xl" />
-      </div>
+    <div className="bg-background">
+      <div className="mx-auto max-w-6xl px-5 pb-24 pt-10 sm:px-6">
+        <h1 className="mb-5 max-w-[14em] text-[clamp(2.25rem,5vw,3.75rem)] font-extrabold leading-[1.04] tracking-[-0.03em]">
+          How a scan works, and what to do with it.
+        </h1>
+        <p className="mb-16 max-w-[34em] text-[19px] leading-relaxed text-muted-foreground">
+          Follow these three steps in order. Each one opens the tool you need.
+        </p>
 
-      <div className="relative mx-auto max-w-7xl space-y-6">
-        <section className="rounded-3xl border border-border/70 bg-card/85 p-6 shadow-2xl shadow-border/20 backdrop-blur sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                <Compass className="h-3.5 w-3.5" />
-                Workflow Guide
-              </div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">How ATS works in practice</h1>
-              <p className="mt-3 max-w-3xl text-sm text-muted-foreground sm:text-base">
-                This page is a practical playbook. Follow the sequence below and move directly to each tool.
-              </p>
-            </div>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-lg border border-border/70 bg-background px-3 py-2 text-xs font-semibold text-foreground"
-            >
-              Back to Dashboard
-            </Link>
+        <ol className="m-0 mb-20 grid list-none gap-x-10 gap-y-12 p-0 md:grid-cols-3">
+          {workflowSteps.map((step, index) => (
+            <li key={step.title} className="flex flex-col border-t-2 border-foreground pt-5">
+              <span className="mb-3 text-[15px] font-semibold text-muted-foreground">Step {index + 1}</span>
+              <h2 className="mb-2 text-2xl font-bold tracking-[-0.01em]">{step.title}</h2>
+              <p className="mb-6 text-[17px] leading-relaxed text-muted-foreground">{step.description}</p>
+              <Link
+                href={step.href}
+                className="mt-auto inline-flex min-h-11 w-fit items-center rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground hover:bg-primary/90"
+              >
+                {step.cta}
+              </Link>
+            </li>
+          ))}
+        </ol>
+
+        <section className="flex flex-wrap gap-x-16 gap-y-8 rounded-[18px] bg-card p-7 sm:p-10">
+          <div className="min-w-0 flex-[1_1_260px]">
+            <h2 className="mb-2 text-2xl font-bold tracking-[-0.01em]">Before every application</h2>
+            <p className="m-0 text-[17px] leading-relaxed text-muted-foreground">Four habits that make the scan more accurate.</p>
           </div>
-        </section>
-
-        <section className="rounded-3xl border border-border/70 bg-card/85 p-4 shadow-xl shadow-border/15 sm:p-6">
-          <div className="grid gap-4 lg:grid-cols-3">
-            {workflowSteps.map((step) => (
-              <article key={step.id} className="relative rounded-2xl border border-border/70 bg-background/70 p-5">
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Step {step.id}</span>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                    <step.icon className="h-4 w-4" />
-                  </div>
-                </div>
-                <h2 className="text-lg font-semibold text-foreground">{step.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
-                <Link
-                  href={step.href}
-                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
-                >
-                  {step.cta}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </article>
+          <ul className="m-0 min-w-0 flex-[1.6_1_420px] list-none p-0">
+            {checklist.map((item) => (
+              <li key={item} className="flex gap-3 border-b border-border py-3.5 text-[17px] leading-relaxed last:border-b-0">
+                <span className="kw kw-covered mt-1 h-5 shrink-0 px-1.5 text-xs" aria-hidden="true">✓</span>
+                <span>{item}</span>
+              </li>
             ))}
-          </div>
-        </section>
-
-        <section className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-          <article className="rounded-2xl border border-border/70 bg-card/80 p-5 shadow-lg shadow-border/10 sm:p-6">
-            <h2 className="text-lg font-semibold text-foreground">Execution checklist</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Run this checklist before every application cycle.</p>
-            <ul className="mt-4 space-y-2">
-              {checklist.map((item) => (
-                <li key={item} className="flex items-start gap-2 rounded-lg border border-border/60 bg-background/70 px-3 py-2 text-sm text-foreground/90">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 text-primary" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </article>
-
-          <article className="rounded-2xl border border-border/70 bg-card/80 p-5 shadow-lg shadow-border/10 sm:p-6">
-            <h2 className="text-lg font-semibold text-foreground">Quick launch</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Jump straight into the next action.</p>
-            <div className="mt-4 grid gap-2">
-              <Link href="/dashboard/upload" className="inline-flex items-center justify-between rounded-lg border border-border/70 bg-background px-3 py-2 text-sm font-semibold text-foreground">
-                Upload resume
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/dashboard/analysis" className="inline-flex items-center justify-between rounded-lg border border-border/70 bg-background px-3 py-2 text-sm font-semibold text-foreground">
-                Analyze role match
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/dashboard/cover-letter" className="inline-flex items-center justify-between rounded-lg border border-border/70 bg-background px-3 py-2 text-sm font-semibold text-foreground">
-                Generate cover letter
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link href="/dashboard/history" className="inline-flex items-center justify-between rounded-lg border border-border/70 bg-background px-3 py-2 text-sm font-semibold text-foreground">
-                Review history
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </article>
+          </ul>
         </section>
       </div>
+      <SiteFooter />
     </div>
   )
 }

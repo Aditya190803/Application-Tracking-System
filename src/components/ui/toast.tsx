@@ -66,31 +66,31 @@ function ToastContainer({ toasts, removeToast }: { toasts: Toast[]; removeToast:
 
 function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
   const icons = {
-    success: <CheckCircle className="w-5 h-5 text-foreground" />,
-    error: <X className="w-5 h-5 text-red-600" />,
-    warning: <AlertCircle className="w-5 h-5 text-amber-600" />,
-    info: <Info className="w-5 h-5 text-blue-600" />,
+    success: <CheckCircle className="w-5 h-5 text-[#7fe0b8]" />,
+    error: <X className="w-5 h-5 text-[#f6b38c]" />,
+    warning: <AlertCircle className="w-5 h-5 text-[#f6b38c]" />,
+    info: <Info className="w-5 h-5 text-ink-muted" />,
   }
 
   const backgrounds = {
-    success: 'bg-card border-border',
-    error: 'bg-red-50 border-red-100',
-    warning: 'bg-amber-50 border-amber-100',
-    info: 'bg-blue-50 border-blue-100',
+    success: 'bg-ink border-ink-line',
+    error: 'bg-ink border-ink-line',
+    warning: 'bg-ink border-ink-line',
+    info: 'bg-ink border-ink-line',
   }
 
   const textColors = {
-    success: 'text-foreground',
-    error: 'text-red-900',
-    warning: 'text-amber-900',
-    info: 'text-blue-900',
+    success: 'text-ink-foreground',
+    error: 'text-ink-foreground',
+    warning: 'text-ink-foreground',
+    info: 'text-ink-foreground',
   }
 
   return (
     <div
       className={`
-        flex items-center gap-3 px-4 py-3 rounded-xl border
-        min-w-[300px] max-w-[400px] shadow-xl animate-slide-in
+        flex items-center gap-3 px-4 py-3 rounded-[12px] border
+        w-[min(400px,calc(100vw-2rem))] animate-slide-in
         ${backgrounds[toast.type]}
       `}
     >
@@ -102,7 +102,8 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
       </p>
       <button
         onClick={onClose}
-        className="text-muted-foreground hover:text-foreground transition-colors"
+        aria-label="Dismiss"
+        className="text-ink-muted hover:text-ink-foreground transition-colors"
       >
         <X className="w-4 h-4" />
       </button>

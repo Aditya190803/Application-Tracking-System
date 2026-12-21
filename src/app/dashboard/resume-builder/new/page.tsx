@@ -187,18 +187,18 @@ export default function ResumeBuilderNewPage() {
   if (error) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="max-w-md rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-          <AlertCircle className="mx-auto mb-3 h-8 w-8 text-red-600" />
-          <h1 className="text-lg font-bold text-red-800">Unable to build resume</h1>
-          <p className="mt-2 text-sm text-red-700">{error}</p>
+        <div className="max-w-md rounded-[14px] border border-missing bg-missing p-6 text-center">
+          <AlertCircle className="mx-auto mb-3 h-8 w-8 text-missing-foreground" />
+          <h1 className="text-lg font-bold text-missing-foreground">Unable to build resume</h1>
+          <p className="mt-2 text-sm text-missing-foreground">{error}</p>
           <div className="mt-4 flex justify-center gap-2">
             <Link href="/dashboard/resume-builder/step-2">
-              <button type="button" className="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700">
+              <button type="button" className="min-h-11 rounded-full border-[1.5px] border-foreground px-5 text-[15px] font-semibold">
                 Back to Step 2
               </button>
             </Link>
             <Link href="/dashboard/resume-builder">
-              <button type="button" className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white">
+              <button type="button" className="min-h-11 rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground">
                 Restart Flow
               </button>
             </Link>
@@ -209,12 +209,11 @@ export default function ResumeBuilderNewPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-8">
+    <div className="px-5 pb-20 pt-8 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col items-center justify-center py-28 space-y-8">
           <div className="relative">
-            <div className="absolute -inset-5 rounded-full bg-primary/25 blur-2xl animate-pulse" />
-            <div className="relative rounded-full border border-primary/30 bg-background p-5">
+            <div className="relative rounded-[14px] bg-card p-5">
               {isGenerating ? (
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
               ) : (
@@ -234,7 +233,7 @@ export default function ResumeBuilderNewPage() {
           <button
             type="button"
             onClick={cancelGeneration}
-            className="mt-3 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
+            className="mt-3 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
           >
             <ArrowLeft className="h-4 w-4" />
             Cancel
