@@ -5,10 +5,14 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { CoverLetterPreferencesPanel } from '@/components/dashboard/cover-letter/CoverLetterPreferencesPanel'
+import { CoverLetterRecentHistory } from '@/components/dashboard/cover-letter/CoverLetterRecentHistory'
+import { CoverLetterResultPanel } from '@/components/dashboard/cover-letter/CoverLetterResultPanel'
 import { CoverLetterDraftRestoreBanner } from '@/components/dashboard/cover-letter/DraftRestoreBanner'
+import type { RecentAnalysis, RecentCoverLetter, SearchHistoryItem } from '@/components/dashboard/cover-letter/types'
 import { ResumeSelect } from '@/components/resume/ResumeSelect'
 import { Button } from '@/components/ui/button'
-import { AlertCircle, CheckCircle, Clock, Compass, Copy, Download, FileEdit, FileText, Loader2, RefreshCw, Sparkles } from '@/components/ui/icons'
+import { AlertCircle, CheckCircle, Clock, Compass, FileText, Loader2, Sparkles } from '@/components/ui/icons'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/toast'
@@ -18,38 +22,14 @@ import {
   exportCoverLetterDocx,
   exportCoverLetterPdf,
 } from '@/lib/cover-letter-export'
+import {
+  type CoverLetterLength,
+  type CoverLetterTone,
+  isValidCoverLetterLength,
+  isValidCoverLetterTone,
+} from '@/lib/cover-letter-options'
 
-type Tone = 'professional' | 'friendly' | 'enthusiastic'
-type Length = 'concise' | 'standard' | 'detailed'
-type HistoryType = 'analysis' | 'cover-letter'
-
-interface SearchHistoryItem {
-  id: string
-  type: HistoryType
-  analysisType?: string
-  companyName?: string
-  resumeName?: string
-  jobTitle?: string
-  jobDescription?: string
-  createdAt: string
-  result: string
-}
-
-type RecentAnalysis = SearchHistoryItem & { type: 'analysis' }
-type RecentCoverLetter = SearchHistoryItem & { type: 'cover-letter' }
 const COVER_LETTER_DRAFT_KEY = 'coverLetterDraft'
-
-const TONE_OPTIONS: { value: Tone; label: string; description: string }[] = [
-  { value: 'professional', label: 'Professional', description: 'Formal and business-like' },
-  { value: 'friendly', label: 'Friendly', description: 'Warm and approachable' },
-  { value: 'enthusiastic', label: 'Enthusiastic', description: 'Energetic and passionate' },
-]
-
-const LENGTH_OPTIONS: { value: Length; label: string; description: string }[] = [
-  { value: 'concise', label: 'Concise', description: '~200 words' },
-  { value: 'standard', label: 'Standard', description: '~350 words' },
-  { value: 'detailed', label: 'Detailed', description: '~500 words' },
-]
 
 export default function CoverLetterPage() {
   const { addToast } = useToast()
@@ -68,8 +48,8 @@ export default function CoverLetterPage() {
         jobDescription?: string
         companyName?: string
         jobTitle?: string
-        tone?: Tone
-        length?: Length
+        tone?: CoverLetterTone
+        length?: CoverLetterLength
       }
     } catch {
       localStorage.removeItem(COVER_LETTER_DRAFT_KEY)
@@ -79,8 +59,12 @@ export default function CoverLetterPage() {
   const [jobDescription, setJobDescription] = useState(draft?.jobDescription ?? '')
   const [companyName, setCompanyName] = useState(draft?.companyName ?? '')
   const [jobTitle, setJobTitle] = useState(draft?.jobTitle ?? '')
-  const [tone, setTone] = useState<Tone>(draft?.tone ?? 'professional')
-  const [length, setLength] = useState<Length>(draft?.length ?? 'standard')
+  const [tone, setTone] = useState<CoverLetterTone>(
+    draft?.tone && isValidCoverLetterTone(draft.tone) ? draft.tone : 'professional',
+  )
+  const [length, setLength] = useState<CoverLetterLength>(
+    draft?.length && isValidCoverLetterLength(draft.length) ? draft.length : 'standard',
+  )
   const [resumeText, setResumeText] = useState<string | null>(null)
   const [resumeName, setResumeName] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
@@ -93,8 +77,8 @@ export default function CoverLetterPage() {
     jobDescription?: string
     companyName?: string
     jobTitle?: string
-    tone?: Tone
-    length?: Length
+    tone?: CoverLetterTone
+    length?: CoverLetterLength
   } | null>(null)
 
   const router = useRouter()
@@ -145,8 +129,8 @@ export default function CoverLetterPage() {
           jobDescription?: string
           companyName?: string
           jobTitle?: string
-          tone?: Tone
-          length?: Length
+          tone?: CoverLetterTone
+          length?: CoverLetterLength
         } | null
 
         if (!isMounted || !remote || !remote.jobDescription) {
@@ -228,14 +212,14 @@ export default function CoverLetterPage() {
           jobDescription?: string
           companyName?: string
           jobTitle?: string
-          tone?: Tone
-          length?: Length
+          tone?: CoverLetterTone
+          length?: CoverLetterLength
         }
         if (parsed.jobDescription) setJobDescription(parsed.jobDescription)
         if (parsed.companyName) setCompanyName(parsed.companyName)
         if (parsed.jobTitle) setJobTitle(parsed.jobTitle)
-        if (parsed.tone) setTone(parsed.tone)
-        if (parsed.length) setLength(parsed.length)
+        if (parsed.tone && isValidCoverLetterTone(parsed.tone)) setTone(parsed.tone)
+        if (parsed.length && isValidCoverLetterLength(parsed.length)) setLength(parsed.length)
         setShowDraftRestoreHint(false)
         return
       } catch {
@@ -247,8 +231,8 @@ export default function CoverLetterPage() {
       if (serverDraft.jobDescription) setJobDescription(serverDraft.jobDescription)
       if (serverDraft.companyName) setCompanyName(serverDraft.companyName)
       if (serverDraft.jobTitle) setJobTitle(serverDraft.jobTitle)
-      if (serverDraft.tone) setTone(serverDraft.tone)
-      if (serverDraft.length) setLength(serverDraft.length)
+      if (serverDraft.tone && isValidCoverLetterTone(serverDraft.tone)) setTone(serverDraft.tone)
+      if (serverDraft.length && isValidCoverLetterLength(serverDraft.length)) setLength(serverDraft.length)
       setShowDraftRestoreHint(false)
     }
   }
@@ -320,7 +304,6 @@ export default function CoverLetterPage() {
     <div className="mx-auto max-w-[81rem] px-5 pb-20 pt-10 sm:px-6 lg:px-12">
       <div className="space-y-8">
         <section>
-          
           <h1 className="text-[clamp(2rem,4vw,2.625rem)] font-semibold leading-tight tracking-[-0.035em] text-foreground">Write a cover letter</h1>
           <p className="mt-2 max-w-[38em] text-[17px] leading-relaxed text-muted-foreground">
             Pick a resume, paste the job, and choose a tone and length. You can edit, copy or download the letter after.
@@ -355,63 +338,13 @@ export default function CoverLetterPage() {
                   <h2 className="text-lg font-semibold text-foreground">Job details</h2>
                 </div>
 
-                {recentAnalyses.length > 0 && !coverLetter && (
-                  <div className="mb-6">
-                    <p className="mb-2 flex items-center text-[15px] font-semibold text-foreground">
-                      <Clock className="mr-1.5 h-3.5 w-3.5" /> Recent scans
-                    </p>
-                    <div className="flex flex-col gap-2">
-                      {recentAnalyses.map((analysis) => (
-                        <button
-                          key={analysis.id}
-                          onClick={() => applyAnalysisData(analysis)}
-                          className="group flex items-center justify-between rounded-lg border border-border bg-background px-4 py-3 text-left transition-colors hover:border-foreground"
-                        >
-                          <div className="min-w-0 flex-1 pr-4">
-                            <span className="block truncate text-sm font-semibold text-foreground">
-                              {analysis.jobTitle && analysis.companyName ? `${analysis.jobTitle} at ${analysis.companyName}` : analysis.jobTitle ? analysis.jobTitle : (analysis.resumeName ? `Scan of ${analysis.resumeName}` : 'Resume scan')}
-                            </span>
-                            <span className="truncate text-xs font-medium text-muted-foreground">
-                              {new Date(analysis.createdAt).toLocaleDateString()}
-                            </span>
-                          </div>
-                          <div className="flex items-center whitespace-nowrap text-sm font-semibold text-covered-foreground">
-                            Use these details
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {recentCoverLetters.length > 0 && !coverLetter && (
-                  <div className="mb-6">
-                    <p className="mb-2 flex items-center text-[15px] font-semibold text-foreground">
-                      <FileEdit className="mr-1.5 h-3.5 w-3.5" /> Recent cover letters
-                    </p>
-                    <div className="flex flex-col gap-2">
-                      {recentCoverLetters.map((cl) => (
-                        <button
-                          key={cl.id}
-                          onClick={() => loadPastCoverLetter(cl)}
-                          className="group flex items-center justify-between rounded-lg border border-border bg-background px-4 py-3 text-left transition-colors hover:border-foreground"
-                        >
-                          <div className="min-w-0 flex-1 pr-4">
-                            <span className="block truncate text-sm font-semibold text-foreground">
-                              {cl.companyName ? `Cover Letter - ${cl.companyName}` : (cl.resumeName ? `Cover Letter - ${cl.resumeName}` : 'Cover Letter')}
-                            </span>
-                            <span className="truncate text-xs font-medium text-muted-foreground">
-                              {new Date(cl.createdAt).toLocaleDateString()}
-                            </span>
-                          </div>
-                          <div className="flex items-center whitespace-nowrap text-sm font-semibold text-covered-foreground">
-                            Open
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                <CoverLetterRecentHistory
+                  recentAnalyses={recentAnalyses}
+                  recentCoverLetters={recentCoverLetters}
+                  showHistory={!coverLetter}
+                  onApplyAnalysis={applyAnalysisData}
+                  onLoadCoverLetter={loadPastCoverLetter}
+                />
 
                 <div className="mb-6 grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
@@ -424,7 +357,6 @@ export default function CoverLetterPage() {
                         setCompanyName(e.target.value)
                       }}
                       placeholder="e.g., Google"
-                      
                     />
                   </div>
                   <div className="space-y-2">
@@ -437,7 +369,6 @@ export default function CoverLetterPage() {
                         setJobTitle(e.target.value)
                       }}
                       placeholder="e.g., Software Engineer"
-                      
                     />
                   </div>
                 </div>
@@ -491,7 +422,6 @@ export default function CoverLetterPage() {
                     <Button
                       type="button"
                       variant="outline"
-                     
                       onClick={() => setJobDescription((prev) => prev.slice(0, 3000))}
                     >
                       Shorten the job description
@@ -527,151 +457,32 @@ export default function CoverLetterPage() {
                 />
               </section>
 
-              <section className="relative z-10 rounded-xl border border-border bg-card p-6 sm:p-8">
-                <h2 className="mb-6 text-lg font-semibold text-foreground">Preferences</h2>
-
-                <div className="space-y-6">
-                  <div>
-                    <label className="mb-2 block text-[15px] font-semibold text-foreground">Tone</label>
-                    <div className="grid grid-cols-1 gap-2">
-                      {TONE_OPTIONS.map((option) => (
-                        <button
-                          key={option.value}
-                          type="button"
-                          onClick={() => {
-                            setDraftStatus('saving')
-                            setTone(option.value)
-                          }}
-                          className={`rounded-lg border px-4 py-3 text-left text-sm font-semibold transition-all ${tone === option.value
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border bg-card text-foreground hover:border-foreground'
-                            }`}
-                        >
-                          {option.label}
-                          <span className={`mt-0.5 block text-xs font-medium opacity-75 ${tone === option.value ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
-                            {option.description}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-[15px] font-semibold text-foreground">Length</label>
-                    <div className="grid grid-cols-1 gap-2">
-                      {LENGTH_OPTIONS.map((option) => (
-                        <button
-                          key={option.value}
-                          type="button"
-                          onClick={() => {
-                            setDraftStatus('saving')
-                            setLength(option.value)
-                          }}
-                          className={`rounded-lg border px-4 py-3 text-left text-sm font-semibold transition-all ${length === option.value
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border bg-card text-foreground hover:border-foreground'
-                            }`}
-                        >
-                          {option.label}
-                          <span className={`mt-0.5 block text-xs font-medium opacity-75 ${length === option.value ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
-                            {option.description}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </section>
+              <CoverLetterPreferencesPanel
+                tone={tone}
+                length={length}
+                onToneChange={setTone}
+                onLengthChange={setLength}
+                onDraftTouch={() => setDraftStatus('saving')}
+              />
             </aside>
           </div>
         )}
 
         {coverLetter && (
-          <section className="rounded-xl border border-border bg-card p-6 sm:p-10">
-            <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-foreground">
-                  <Sparkles className="h-6 w-6" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold text-foreground">Your cover letter</h2>
-                  <p className="text-[15px] text-muted-foreground">Written for this job from your resume. Read it through before you send it.</p>
-                  <Link href="/dashboard/history" className="mt-2 inline-flex text-[15px] font-semibold underline underline-offset-4 hover:text-covered-foreground">
-                    See it in History
-                  </Link>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  variant="outline"
-                  onClick={handleCopy}
-                 
-                >
-                  {copied ? (
-                    <>
-                      <CheckCircle className="h-4 w-4 text-foreground" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" />
-                      Copy text
-                    </>
-                  )}
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={handleDownload}
-                 
-                >
-                  <Download className="h-4 w-4" />
-                  Download .txt
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={handleCopyMarkdown}
-                 
-                >
-                  <Copy className="h-4 w-4" />
-                  Copy as Markdown
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={handleExportPdf}
-                 
-                >
-                  <Download className="h-4 w-4" />
-                  Download PDF
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={handleExportDocx}
-                 
-                >
-                  <Download className="h-4 w-4" />
-                  Download .docx
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setCoverLetter(null)
-                    router.replace('/dashboard/cover-letter')
-                  }}
-                  disabled={isGenerating}
-                 
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  New letter
-                </Button>
-              </div>
-            </div>
-
-            <div className="min-h-[400px] rounded-xl border border-border bg-background p-6 sm:p-10">
-              <pre className="max-w-[42em] whitespace-pre-wrap font-sans text-[17px] leading-[1.7] text-foreground">
-                {coverLetter}
-              </pre>
-            </div>
-          </section>
+          <CoverLetterResultPanel
+            coverLetter={coverLetter}
+            copied={copied}
+            isGenerating={isGenerating}
+            onCopy={handleCopy}
+            onDownload={handleDownload}
+            onCopyMarkdown={handleCopyMarkdown}
+            onExportPdf={handleExportPdf}
+            onExportDocx={handleExportDocx}
+            onNewLetter={() => {
+              setCoverLetter(null)
+              router.replace('/dashboard/cover-letter')
+            }}
+          />
         )}
       </div>
     </div>

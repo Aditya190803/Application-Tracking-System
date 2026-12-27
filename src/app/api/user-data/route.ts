@@ -32,7 +32,7 @@ async function deleteAllTailoredResumes(userId: string): Promise<{ failed: numbe
       return { failed, complete: true }
     }
 
-    const results = await Promise.all(items.map((item) => deleteTailoredResume(item._id)))
+    const results = await Promise.all(items.map((item) => deleteTailoredResume(item._id, userId)))
     const batchFailed = results.filter((ok) => !ok).length
     failed += batchFailed
     if (batchFailed > 0) {
@@ -88,9 +88,9 @@ export async function DELETE(request: NextRequest) {
       getUserCoverLetters(userId, 1000),
     ])
 
-    const resumeDeletes = await Promise.all(resumes.map((item) => deleteResume(item._id)))
-    const analysisDeletes = await Promise.all(analyses.map((item) => deleteAnalysis(item._id)))
-    const coverLetterDeletes = await Promise.all(coverLetters.map((item) => deleteCoverLetter(item._id)))
+    const resumeDeletes = await Promise.all(resumes.map((item) => deleteResume(item._id, userId)))
+    const analysisDeletes = await Promise.all(analyses.map((item) => deleteAnalysis(item._id, userId)))
+    const coverLetterDeletes = await Promise.all(coverLetters.map((item) => deleteCoverLetter(item._id, userId)))
     const tailoredResumeResult = await deleteAllTailoredResumes(userId)
 
     deleteDraft(userId, 'analysis')

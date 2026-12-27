@@ -57,6 +57,8 @@ GOOGLE_API_KEY=""
 
 # Convex
 NEXT_PUBLIC_CONVEX_URL=""
+# Server only. Needs permission to run internal queries and internal mutations.
+CONVEX_DEPLOY_KEY=""
 
 # Stack Auth
 NEXT_PUBLIC_STACK_PROJECT_ID=""

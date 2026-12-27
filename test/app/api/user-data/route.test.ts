@@ -64,10 +64,10 @@ describe('/api/user-data', () => {
 
     expect(response.status).toBe(200)
     expect(data.success).toBe(true)
-    expect(deleteResume).toHaveBeenCalledWith('resume-1')
-    expect(deleteAnalysis).toHaveBeenCalledWith('analysis-1')
-    expect(deleteCoverLetter).toHaveBeenCalledWith('cover-1')
-    expect(deleteTailoredResume).toHaveBeenCalledWith('tailored-1')
+    expect(deleteResume).toHaveBeenCalledWith('resume-1', 'user-1')
+    expect(deleteAnalysis).toHaveBeenCalledWith('analysis-1', 'user-1')
+    expect(deleteCoverLetter).toHaveBeenCalledWith('cover-1', 'user-1')
+    expect(deleteTailoredResume).toHaveBeenCalledWith('tailored-1', 'user-1')
   })
 
   it('reports a partial failure when a tailored resume cannot be deleted', async () => {
@@ -97,7 +97,7 @@ describe('/api/user-data', () => {
 
     expect(response.status).toBe(200)
     expect(deleteTailoredResume).toHaveBeenCalledTimes(3)
-    expect(deleteTailoredResume).toHaveBeenCalledWith('tailored-3')
+    expect(deleteTailoredResume).toHaveBeenCalledWith('tailored-3', 'user-1')
     expect(listUserTailoredResumesStrict).toHaveBeenCalledTimes(3)
   })
 
