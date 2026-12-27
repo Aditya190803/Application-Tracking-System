@@ -1,7 +1,7 @@
-import { User } from "@/components/ui/icons"
 import Image from "next/image"
 import * as React from "react"
 
+import { User } from "@/components/ui/icons"
 import { cn } from "@/lib/utils"
 
 interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
