@@ -23,12 +23,12 @@ export function SkillsResult({ data }: SkillsResultProps) {
     return (
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
         <div className="flex items-center gap-3 mb-8">
-          <div className="p-2.5 rounded-xl bg-primary shadow-sm">
+          <div className="p-2.5 rounded-lg bg-primary">
             <Code className="h-5 w-5 text-white" />
           </div>
-          <h2 className="text-2xl font-bold text-foreground tracking-tight">Skills Analysis</h2>
+          <h2 className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-semibold leading-tight tracking-[-0.035em] text-foreground">Skills Analysis</h2>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <div className="rounded-xl border border-border bg-card p-6">
           <pre className="text-sm whitespace-pre-wrap font-sans leading-relaxed text-foreground/80">
             {data}
           </pre>
@@ -40,24 +40,24 @@ export function SkillsResult({ data }: SkillsResultProps) {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex items-center gap-3 mb-8">
-        <div className="p-2.5 rounded-xl bg-primary shadow-sm">
+        <div className="p-2.5 rounded-lg bg-primary">
           <Code className="h-5 w-5 text-white" />
         </div>
-        <h2 className="text-2xl font-bold text-foreground tracking-tight">Skills Analysis</h2>
+        <h2 className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-semibold leading-tight tracking-[-0.035em] text-foreground">Skills Analysis</h2>
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
         {/* Technical Skills */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <div className="rounded-xl border border-border bg-card p-6">
           <div className="flex items-center gap-2 mb-6">
             <div className="p-2 rounded-lg bg-muted text-foreground">
               <Zap className="h-5 w-5" />
             </div>
-            <h3 className="font-bold text-foreground">Technical</h3>
+            <h3 className="font-semibold text-foreground">Technical</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {parsedData.technical_skills.map((skill, i) => (
-              <span key={i} className="inline-flex items-center rounded-full bg-background text-foreground/90 border border-border px-3 py-1 text-xs font-bold">
+              <span key={i} className="inline-flex items-center rounded-lg bg-background text-foreground/90 border border-border px-3 py-1 text-xs font-semibold">
                 {skill}
               </span>
             ))}
@@ -65,16 +65,16 @@ export function SkillsResult({ data }: SkillsResultProps) {
         </div>
 
         {/* Analytical Skills */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <div className="rounded-xl border border-border bg-card p-6">
           <div className="flex items-center gap-2 mb-6">
             <div className="p-2 rounded-lg bg-muted text-foreground">
               <Briefcase className="h-5 w-5" />
             </div>
-            <h3 className="font-bold text-foreground">Analytical</h3>
+            <h3 className="font-semibold text-foreground">Analytical</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {parsedData.analytical_skills.map((skill, i) => (
-              <span key={i} className="inline-flex items-center rounded-full bg-background text-foreground/90 border border-border px-3 py-1 text-xs font-bold">
+              <span key={i} className="inline-flex items-center rounded-lg bg-background text-foreground/90 border border-border px-3 py-1 text-xs font-semibold">
                 {skill}
               </span>
             ))}
@@ -82,12 +82,12 @@ export function SkillsResult({ data }: SkillsResultProps) {
         </div>
 
         {/* Soft Skills */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <div className="rounded-xl border border-border bg-card p-6">
           <div className="flex items-center gap-2 mb-6">
             <div className="p-2 rounded-lg bg-muted text-foreground">
               <Users className="h-5 w-5" />
             </div>
-            <h3 className="font-bold text-foreground">Soft Skills</h3>
+            <h3 className="font-semibold text-foreground">Soft Skills</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {parsedData.soft_skills.map((skill, i) => (
@@ -100,13 +100,13 @@ export function SkillsResult({ data }: SkillsResultProps) {
       </div>
 
       {/* Skills Summary */}
-      <div className="mt-8 relative overflow-hidden rounded-2xl border border-border bg-background p-6 shadow-sm">
+      <div className="mt-8 relative overflow-hidden rounded-xl border border-border bg-background p-6">
         <div className="flex items-start gap-4">
-          <div className="p-2 rounded-lg bg-card border border-border shadow-sm">
+          <div className="p-2 rounded-lg bg-card border border-border">
             <Lightbulb className="h-5 w-5 text-foreground" />
           </div>
           <div>
-            <h4 className="font-bold text-foreground mb-1">Skills Summary</h4>
+            <h4 className="font-semibold text-foreground mb-1">Skills Summary</h4>
             <p className="text-sm text-muted-foreground leading-relaxed font-medium">
               {parsedData.technical_skills.length + parsedData.analytical_skills.length + parsedData.soft_skills.length} total skills identified. 
               Your profile shows a strong balance of {parsedData.technical_skills.length > 5 ? 'technical expertise' : 'diverse capabilities'} 

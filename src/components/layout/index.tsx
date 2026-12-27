@@ -1,139 +1,133 @@
 "use client"
 
-import { UserButton,useUser } from '@stackframe/stack'
-import {
-  BarChart3,
-  Clock,
-  FileCode2,
-  FileEdit,
-  LayoutDashboard,
-  Menu,
-  Upload,
-  X} from 'lucide-react'
-import Image from 'next/image'
+import { UserButton, useUser } from '@stackframe/stack'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef } from 'react'
 
-import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Upload', href: '/dashboard/upload', icon: Upload },
-  { name: 'Analysis', href: '/dashboard/analysis', icon: BarChart3 },
-  { name: 'Cover Letter', href: '/dashboard/cover-letter', icon: FileEdit },
-  { name: 'Resume Builder', href: '/dashboard/resume-builder', icon: FileCode2 },
-  { name: 'History', href: '/dashboard/history', icon: Clock },
+  { name: 'Home', href: '/dashboard' },
+  { name: 'Resumes', href: '/dashboard/upload' },
+  { name: 'Scan', href: '/dashboard/analysis' },
+  { name: 'Cover letters', href: '/dashboard/cover-letter' },
+  { name: 'Resume builder', href: '/dashboard/resume-builder' },
+  { name: 'History', href: '/dashboard/history' },
 ]
 
-export function Sidebar() {
-  const pathname = usePathname()
-  const user = useUser()
+const SOURCE_URL = 'https://github.com/Aditya190803/Application-Tracking-System'
 
-  if (!user || pathname === '/') return null
+function isActive(pathname: string, href: string) {
+  if (href === '/dashboard') return pathname === '/dashboard'
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
 
+/** The brand mark: lines of a resume, checked. */
+export function BrandMark({ className = '' }: { className?: string }) {
   return (
-    <aside className="fixed left-6 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col gap-2 p-3 rounded-xl border border-border bg-card shadow-lg">
-      {navigation.map((item) => {
-        const Icon = item.icon
-        const isActive = pathname === item.href
-
-        return (
-          <Link
-            key={item.name}
-            href={item.href}
-            className={`
-              group relative flex items-center justify-center w-12 h-12 rounded-lg transition-all
-              ${isActive
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              }
-            `}
-          >
-            <Icon className="h-5 w-5" />
-
-            {/* Tooltip */}
-            <div className="absolute left-14 px-3 py-2 rounded-lg bg-popover border border-border text-popover-foreground text-xs font-medium opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap shadow-lg">
-              {item.name}
-            </div>
-          </Link>
-        )
-      })}
-    </aside>
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <rect width="24" height="24" rx="6" fill="var(--primary)" />
+      <g fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6.5 8h11M6.5 12h7M6.5 16h4" />
+        <path d="M14 16.2l1.8 1.8 3.2-3.6" />
+      </g>
+    </svg>
   )
 }
 
 export function TopNav() {
   const user = useUser()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const pathname = usePathname()
 
+  const listRef = useRef<HTMLUListElement>(null)
+  const inApp = Boolean(user) && pathname.startsWith('/dashboard')
+
+  // On a phone the tabs scroll sideways, so bring the current one into view
+  useEffect(() => {
+    const list = listRef.current
+    const current = list?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (list && current) {
+      list.scrollLeft = current.offsetLeft - list.offsetLeft - (list.clientWidth - current.offsetWidth) / 2
+    }
+  }, [pathname, inApp])
+
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
-      <div className="max-w-7xl mx-auto h-16 flex items-center justify-between px-6">
-        <Link href="/" className="flex items-center gap-2 group">
-          <Image src="/icon.png" alt="ATS logo" width={32} height={32} className="rounded-lg" />
-          <span className="font-bold text-foreground text-xl">ATS</span>
+    <header className={cn('relative z-40', inApp && 'border-b border-border bg-card')}>
+      <div className="mx-auto flex max-w-[81rem] flex-wrap items-center gap-x-10 px-5 sm:px-6 lg:px-12">
+        <Link href={user ? '/dashboard' : '/'} className="flex h-16 items-center gap-2.5 text-lg font-semibold tracking-[-0.02em] lg:h-[76px]">
+          <BrandMark />
+          ATS
         </Link>
 
-        <div className="flex items-center gap-4">
+        {inApp ? (
+          <nav aria-label="App" className="order-last w-full min-w-0 lg:order-none lg:w-auto">
+            <ul ref={listRef} className="-mx-1 flex gap-6 overflow-x-auto px-1 text-[15px] [scrollbar-width:none]">
+              {navigation.map((item) => {
+                const active = isActive(pathname, item.href)
+                return (
+                  <li key={item.href} className="shrink-0">
+                    <Link
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'flex h-11 items-center border-b-2 lg:h-[76px]',
+                        active ? 'border-primary font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      {item.name}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+        ) : (
+          <nav aria-label="Main" className="hidden gap-7 text-[15px] text-muted-foreground md:flex">
+            <Link href="/how-it-works" className="hover:text-foreground">How it works</Link>
+            <Link href="/#questions" className="hover:text-foreground">Questions</Link>
+            <a href={SOURCE_URL} className="hover:text-foreground">GitHub</a>
+          </nav>
+        )}
+
+        <div className="ml-auto flex items-center gap-5 text-[15px]">
           {user ? (
             <>
-              <div className="hidden sm:block text-sm font-medium text-foreground">
-                {user.displayName || 'User'}
-              </div>
+              <span className="hidden text-muted-foreground xl:inline">{user.displayName || 'Signed in'}</span>
               <UserButton />
-              <Button
-                variant="ghost"
-                size="icon"
-                className="lg:hidden"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              >
-                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </Button>
             </>
           ) : (
-            <div className="flex items-center gap-3">
-              <Link href="/handler/login">
-                <Button variant="ghost">Sign In</Button>
+            <>
+              <Link href="/handler/login" className="hover:text-primary">Sign in</Link>
+              <Link href="/handler/signup" className="inline-flex min-h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+                Scan my resume
               </Link>
-              <Link href="/handler/signup">
-                <Button>Get Started</Button>
-              </Link>
-            </div>
+            </>
           )}
         </div>
       </div>
-
-      {/* Mobile Menu */}
-      {mobileMenuOpen && user && (
-        <div className="lg:hidden border-t border-border bg-background">
-          <nav className="p-4 space-y-2">
-            {navigation.map((item) => {
-              const Icon = item.icon
-              const isActive = pathname === item.href
-
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`
-                    flex items-center gap-3 px-4 py-3 rounded-lg transition-colors
-                    ${isActive
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                    }
-                  `}
-                >
-                  <Icon className="h-5 w-5" />
-                  <span className="font-medium">{item.name}</span>
-                </Link>
-              )
-            })}
-          </nav>
-        </div>
-      )}
     </header>
+  )
+}
+
+/** Shared page footer for public pages. */
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-border">
+      <div className="mx-auto flex max-w-[81rem] flex-wrap items-center justify-between gap-4 px-5 py-8 text-[15px] text-muted-foreground sm:px-6 lg:px-12">
+        <span className="flex items-center gap-2.5 font-semibold text-foreground">
+          <BrandMark />
+          ATS
+        </span>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link href="/how-it-works" className="hover:text-foreground">How it works</Link>
+          <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+          <Link href="/terms" className="hover:text-foreground">Terms</Link>
+          <Link href="/contact" className="hover:text-foreground">Contact</Link>
+          <a href={SOURCE_URL} className="hover:text-foreground">GitHub</a>
+        </nav>
+        <span>© {new Date().getFullYear()} ATS</span>
+      </div>
+    </footer>
   )
 }

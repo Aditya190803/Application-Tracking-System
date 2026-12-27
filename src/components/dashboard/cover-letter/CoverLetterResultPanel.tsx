@@ -1,9 +1,9 @@
 'use client';
 
-import { ArrowRight, CheckCircle, Copy, Download, RefreshCw, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
+import { CheckCircle, Copy, Download, RefreshCw, Sparkles } from '@/components/ui/icons';
 
 interface CoverLetterResultPanelProps {
   coverLetter: string;
@@ -29,85 +29,59 @@ export function CoverLetterResultPanel({
   onNewLetter,
 }: CoverLetterResultPanelProps) {
   return (
-    <section className="rounded-[2rem] border border-border/70 bg-card/90 p-6 shadow-2xl shadow-border/15 backdrop-blur sm:p-10">
+    <section className="rounded-xl border border-border bg-card p-6 sm:p-10">
       <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary shadow-lg shadow-primary/20">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-foreground">
             <Sparkles className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-foreground">Your cover letter</h2>
-            <p className="text-sm font-medium text-muted-foreground">AI-generated and tailored to your application</p>
-            <Link href="/dashboard/history" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-foreground">
-              Save and review in history
-              <ArrowRight className="h-4 w-4" />
+            <h2 className="text-xl font-semibold text-foreground">Your cover letter</h2>
+            <p className="text-[15px] text-muted-foreground">Written for this job from your resume. Read it through before you send it.</p>
+            <Link href="/dashboard/history" className="mt-2 inline-flex text-[15px] font-semibold underline underline-offset-4 hover:text-covered-foreground">
+              See it in History
             </Link>
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button
-            variant="outline"
-            onClick={onCopy}
-            className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
-          >
+          <Button variant="outline" onClick={onCopy}>
             {copied ? (
               <>
-                <CheckCircle className="mr-2 h-4 w-4 text-foreground" />
-                Copied!
+                <CheckCircle className="h-4 w-4 text-foreground" />
+                Copied
               </>
             ) : (
               <>
-                <Copy className="mr-2 h-4 w-4" />
-                Copy Text
+                <Copy className="h-4 w-4" />
+                Copy text
               </>
             )}
           </Button>
-          <Button
-            variant="outline"
-            onClick={onDownload}
-            className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
-          >
-            <Download className="mr-2 h-4 w-4" />
+          <Button variant="outline" onClick={onDownload}>
+            <Download className="h-4 w-4" />
             Download .txt
           </Button>
-          <Button
-            variant="outline"
-            onClick={onCopyMarkdown}
-            className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
-          >
-            <Copy className="mr-2 h-4 w-4" />
-            Copy Markdown
+          <Button variant="outline" onClick={onCopyMarkdown}>
+            <Copy className="h-4 w-4" />
+            Copy as Markdown
           </Button>
-          <Button
-            variant="outline"
-            onClick={onExportPdf}
-            className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Export PDF
+          <Button variant="outline" onClick={onExportPdf}>
+            <Download className="h-4 w-4" />
+            Download PDF
           </Button>
-          <Button
-            variant="outline"
-            onClick={onExportDocx}
-            className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Export DOCX
+          <Button variant="outline" onClick={onExportDocx}>
+            <Download className="h-4 w-4" />
+            Download .docx
           </Button>
-          <Button
-            variant="outline"
-            onClick={onNewLetter}
-            disabled={isGenerating}
-            className="h-11 rounded-xl border-border/70 px-5 font-bold text-foreground/85 hover:bg-background"
-          >
-            <RefreshCw className="mr-2 h-4 w-4" />
-            New Letter
+          <Button variant="outline" onClick={onNewLetter} disabled={isGenerating}>
+            <RefreshCw className="h-4 w-4" />
+            New letter
           </Button>
         </div>
       </div>
 
-      <div className="min-h-[400px] rounded-3xl border border-border/60 bg-background/80 p-6 sm:p-8">
-        <pre className="whitespace-pre-wrap font-sans text-lg leading-relaxed text-foreground/90 selection:bg-primary selection:text-white">
+      <div className="min-h-[400px] rounded-xl border border-border bg-background p-6 sm:p-10">
+        <pre className="max-w-[42em] whitespace-pre-wrap font-sans text-[17px] leading-[1.7] text-foreground">
           {coverLetter}
         </pre>
       </div>

@@ -1,4 +1,15 @@
-import { LENGTH_OPTIONS, TONE_OPTIONS } from '@/lib/gemini';
+// Kept free of server imports: the cover letter page loads this in the browser.
+export const TONE_OPTIONS = {
+  professional: { label: 'Professional', wordCount: 300, paragraphs: 4 },
+  friendly: { label: 'Friendly', wordCount: 250, paragraphs: 3 },
+  enthusiastic: { label: 'Enthusiastic', wordCount: 350, paragraphs: 4 },
+};
+
+export const LENGTH_OPTIONS = {
+  concise: { label: 'Concise', wordCount: 200, paragraphs: 3 },
+  standard: { label: 'Standard', wordCount: 300, paragraphs: 4 },
+  detailed: { label: 'Detailed', wordCount: 400, paragraphs: 5 },
+};
 
 export type CoverLetterTone = keyof typeof TONE_OPTIONS;
 export type CoverLetterLength = keyof typeof LENGTH_OPTIONS;

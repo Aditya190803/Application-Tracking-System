@@ -1,5 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
+import { LENGTH_OPTIONS, TONE_OPTIONS } from '@/lib/cover-letter-options';
+
 const apiKey = process.env.GOOGLE_API_KEY;
 if (!apiKey) {
   console.warn("GOOGLE_API_KEY is not set. Gemini API calls will fail.");
@@ -118,17 +120,7 @@ Generate a compelling cover letter that:
   },
 };
 
-export const TONE_OPTIONS = {
-  professional: { label: 'Professional', wordCount: 300, paragraphs: 4 },
-  friendly: { label: 'Friendly', wordCount: 250, paragraphs: 3 },
-  enthusiastic: { label: 'Enthusiastic', wordCount: 350, paragraphs: 4 },
-};
-
-export const LENGTH_OPTIONS = {
-  concise: { label: 'Concise', wordCount: 200, paragraphs: 3 },
-  standard: { label: 'Standard', wordCount: 300, paragraphs: 4 },
-  detailed: { label: 'Detailed', wordCount: 400, paragraphs: 5 },
-};
+export { LENGTH_OPTIONS, TONE_OPTIONS };
 
 export type AnalysisType = 'overview' | 'keywords' | 'match' | 'coverLetter';
 

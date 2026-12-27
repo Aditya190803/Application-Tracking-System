@@ -23,13 +23,13 @@ export function CoverLetterPreferencesPanel({
   onDraftTouch,
 }: CoverLetterPreferencesPanelProps) {
   return (
-    <section className="relative z-10 rounded-3xl border border-border/70 bg-card/90 p-6 shadow-lg shadow-border/20 backdrop-blur sm:p-8">
-      <h2 className="mb-6 text-lg font-bold text-foreground">Preferences</h2>
+    <section className="relative z-10 rounded-xl border border-border bg-card p-6 sm:p-8">
+      <h2 className="mb-6 text-lg font-semibold text-foreground">Preferences</h2>
 
       <div className="space-y-6">
         <div>
-          <label className="mb-3 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Tone</label>
-          <div className="grid grid-cols-1 gap-2">
+          <p id="cover-letter-tone" className="mb-2 text-[15px] font-semibold text-foreground">Tone</p>
+          <div role="group" aria-labelledby="cover-letter-tone" className="grid grid-cols-1 gap-2">
             {COVER_LETTER_TONE_UI_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -39,15 +39,15 @@ export function CoverLetterPreferencesPanel({
                   onDraftTouch();
                   onToneChange(option.value);
                 }}
-                className={`rounded-xl border px-4 py-3 text-left text-sm font-bold transition-all ${
+                className={`rounded-lg border px-4 py-3 text-left text-sm font-semibold transition-all ${
                   tone === option.value
-                    ? 'border-primary/40 bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                    : 'border-border/60 bg-background/80 text-foreground/85 hover:border-border'
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-card text-foreground hover:border-foreground'
                 }`}
               >
                 {option.label}
                 <span
-                  className={`mt-0.5 block text-[10px] font-medium opacity-75 ${
+                  className={`mt-0.5 block text-xs font-medium opacity-75 ${
                     tone === option.value ? 'text-primary-foreground' : 'text-muted-foreground'
                   }`}
                 >
@@ -59,8 +59,8 @@ export function CoverLetterPreferencesPanel({
         </div>
 
         <div>
-          <label className="mb-3 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Length</label>
-          <div className="grid grid-cols-1 gap-2">
+          <p id="cover-letter-length" className="mb-2 text-[15px] font-semibold text-foreground">Length</p>
+          <div role="group" aria-labelledby="cover-letter-length" className="grid grid-cols-1 gap-2">
             {COVER_LETTER_LENGTH_UI_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -70,15 +70,15 @@ export function CoverLetterPreferencesPanel({
                   onDraftTouch();
                   onLengthChange(option.value);
                 }}
-                className={`rounded-xl border px-4 py-3 text-left text-sm font-bold transition-all ${
+                className={`rounded-lg border px-4 py-3 text-left text-sm font-semibold transition-all ${
                   length === option.value
-                    ? 'border-primary/40 bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                    : 'border-border/60 bg-background/80 text-foreground/85 hover:border-border'
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-card text-foreground hover:border-foreground'
                 }`}
               >
                 {option.label}
                 <span
-                  className={`mt-0.5 block text-[10px] font-medium opacity-75 ${
+                  className={`mt-0.5 block text-xs font-medium opacity-75 ${
                     length === option.value ? 'text-primary-foreground' : 'text-muted-foreground'
                   }`}
                 >

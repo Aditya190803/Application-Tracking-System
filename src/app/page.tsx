@@ -1,26 +1,81 @@
 'use client'
 
 import { useUser } from '@stackframe/stack'
-import { motion } from 'framer-motion'
-import {
-  ArrowRight,
-  BarChart3,
-  CheckCircle2,
-  FileSearch,
-  FileText,
-  Sparkles,
-  Target,
-  TrendingUp,
-  Zap,
-} from 'lucide-react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
+import { type ReactNode, useEffect } from 'react'
 
+import { SiteFooter } from '@/components/layout'
+import { sampleChanges, sampleMatched, sampleMissing, samplePosting, sampleResume } from '@/components/scan/sample'
+import { SideBySide } from '@/components/scan/SideBySide'
+import { Verdict } from '@/components/scan/Verdict'
 import { Button } from '@/components/ui/button'
 
-const MotionLink = motion(Link);
+const wrap = 'mx-auto max-w-[81rem] px-5 sm:px-6 lg:px-12'
+
+const questions = [
+  {
+    question: 'Is this the score an employer sees?',
+    answer:
+      'No. Employers use many different systems, and most don’t share a score. This is an AI estimate of how closely your resume matches one posting, so use it to find gaps, not to predict a decision.',
+  },
+  {
+    question: 'Which files can I upload?',
+    answer: 'PDF resumes with selectable text, up to 20 MB. A scanned picture of a resume can’t be read.',
+  },
+  {
+    question: 'Will it add things I haven’t done?',
+    answer: 'It can suggest wording that goes too far. Read every suggestion and keep only what is true.',
+  },
+  {
+    question: 'Can I see how it works?',
+    answer: 'Yes. The source code is on GitHub.',
+  },
+]
+
+/** Pale ribbons running behind the opening, like the ones that join the two pages. */
+function Backdrop() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1440 620"
+      preserveAspectRatio="none"
+      className="absolute inset-x-0 top-0 -z-10 h-[38rem] w-full fill-primary"
+    >
+      <path fillOpacity=".045" d="M0 60C640 60 800 420 1440 420V500C800 500 640 140 0 140Z" />
+      <path fillOpacity=".04" d="M0 330C620 330 820 40 1440 40V130C820 130 620 420 0 420Z" />
+      <path fillOpacity=".035" d="M0 480C560 480 880 210 1440 210V260C880 260 560 530 0 530Z" />
+      <path className="fill-warn" fillOpacity=".05" d="M0 215C600 215 840 560 1440 560V600C840 600 600 255 0 255Z" />
+    </svg>
+  )
+}
+
+function Tool({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+  return (
+    <li className="flex flex-col rounded-xl border border-border bg-card">
+      <div className="flex-1 p-6 text-[15px]" aria-hidden="true">{children}</div>
+      <div className="border-t border-border p-6">
+        <h3 className="mb-1.5 text-lg font-semibold tracking-[-0.015em]">{title}</h3>
+        <p className="text-base leading-relaxed text-muted-foreground">{body}</p>
+      </div>
+    </li>
+  )
+}
+
+function Choice({ label, options, picked }: { label: string; options: string[]; picked: number }) {
+  return (
+    <div className="mb-4">
+      <p className="mb-1.5 font-medium">{label}</p>
+      <div className="grid grid-cols-3 rounded-lg border border-border text-center text-sm">
+        {options.map((option, index) => (
+          <span key={option} className={index === picked ? 'rounded-[7px] bg-covered py-2 font-medium text-covered-foreground' : 'py-2 text-muted-foreground'}>
+            {option}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function HomePage() {
   const user = useUser()
@@ -32,252 +87,103 @@ export default function HomePage() {
     }
   }, [user, router])
 
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-      },
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        stiffness: 100,
-        damping: 15
-      }
-    },
-  }
-
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden min-h-screen flex items-center">
-        {/* Modern Background */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-secondary/5" />
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 50, repeat: Infinity, ease: "linear" }}
-            className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[150px]"
-          />
-          <motion.div
-            animate={{ rotate: -360 }}
-            transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-            className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-secondary/10 rounded-full blur-[120px]"
-          />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(var(--primary),0.05),transparent_50%)]" />
+    <div className="relative isolate overflow-x-clip">
+      <div className="absolute inset-x-0 -top-20 -z-10">
+        <Backdrop />
+      </div>
+
+      <section className={`${wrap} pb-20 pt-8 lg:pt-14`}>
+        <div className="mb-9 lg:mb-14 lg:text-center">
+          <h1 className="max-w-[12em] text-[42px] font-semibold leading-[1.03] tracking-[-0.045em] sm:text-[56px] lg:mx-auto lg:text-[68px]">
+            Put your resume and the job side by side.
+          </h1>
+          <p className="mb-7 mt-5 max-w-[33em] text-[17px] leading-normal text-muted-foreground lg:mx-auto lg:text-[19px]">
+            ATS joins every keyword in the posting to the line on your resume that covers it. The ones your resume is missing get their own list.
+          </p>
+          <div className="flex flex-wrap gap-2.5 lg:justify-center">
+            <Button asChild size="lg">
+              <Link href="/dashboard">Scan my resume</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/how-it-works">How it works</Link>
+            </Button>
+          </div>
         </div>
 
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="relative z-10 max-w-7xl mx-auto px-6 py-32 w-full"
-        >
-          {/* Badge */}
-          <motion.div variants={itemVariants} className="flex justify-center mb-8">
-            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary/10 border border-primary/20 text-primary">
-              <Sparkles className="w-4 h-4" />
-              <span className="text-sm font-semibold">AI-Powered Career Tools</span>
-            </div>
-          </motion.div>
-
-          {/* Headline */}
-          <motion.h1
-            variants={itemVariants}
-            className="text-center text-5xl md:text-7xl lg:text-8xl font-black tracking-tight text-foreground mb-6 leading-[1.1]"
-          >
-            Land Your Dream Job
-            <br />
-            <span className="bg-gradient-to-r from-primary via-primary/80 to-primary bg-clip-text text-transparent">
-              10x Faster
-            </span>
-          </motion.h1>
-
-          {/* Subtitle */}
-          <motion.p
-            variants={itemVariants}
-            className="text-center text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-12 leading-relaxed"
-          >
-            AI-powered resume analysis, ATS optimization, and instant cover letter generation. 
-            Get hired faster with intelligent career tools.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
-            <MotionLink
-              href="/dashboard"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <Button
-                size="lg"
-                className="h-14 px-8 text-base font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all"
-              >
-                Start Free Analysis
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </MotionLink>
-            <MotionLink
-              href="/how-it-works"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <Button variant="outline" size="lg" className="h-14 px-8 text-base font-semibold rounded-xl">
-                See How It Works
-              </Button>
-            </MotionLink>
-          </motion.div>
-
-          {/* Trust Indicators */}
-          <motion.div variants={itemVariants} className="flex flex-wrap items-center justify-center gap-8 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-primary" />
-              <span>No credit card required</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-primary" />
-              <span>Free forever plan</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-primary" />
-              <span>Instant results</span>
-            </div>
-          </motion.div>
-        </motion.div>
+        <SideBySide
+          posting={samplePosting}
+          resume={sampleResume}
+          matched={sampleMatched}
+          missing={sampleMissing}
+          postingLabel="Northwind Labs"
+          resumeLabel="asha-rao-resume.pdf"
+        />
+        <div className="mt-4 lg:mt-11">
+          <Verdict score={72} note="7 of 10 keywords covered" changes={sampleChanges} />
+        </div>
+        <p className="mt-4 text-sm text-muted-foreground">Sample scan. The person and the companies on this page are made up.</p>
       </section>
 
-      {/* Features Section */}
-      <section className="relative py-24 bg-muted/30">
-        <div className="max-w-7xl mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              Everything You Need to <span className="text-primary">Stand Out</span>
-            </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Powerful AI tools designed to give you an edge in today&apos;s competitive job market
-            </p>
-          </motion.div>
+      <section className="border-t border-border">
+        <div className={`${wrap} py-20 lg:py-24`}>
+          <h2 className="mb-10 max-w-[17em] text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] lg:text-[42px]">
+            Finish the application from the same scan.
+          </h2>
+          <ul className="grid gap-4 lg:grid-cols-3">
+            <Tool title="Tailored resume" body="Rebuild your resume for one job in LaTeX, edit it and download the PDF. Every version is kept.">
+              <pre className="overflow-hidden font-mono text-[13px] leading-[1.9] text-muted-foreground">
+                {'\\resumeItem{Started the '}
+                <span className="kw kw-covered">design system</span>
+                {'\n  used by three product teams}\n\\resumeItem{Moved order history\n  off older REST APIs}'}
+              </pre>
+            </Tool>
+            <Tool title="Cover letter" body="Write a letter for the same job. Pick how it sounds and how long it is, then download it as a PDF or Word file.">
+              <Choice label="Tone" options={['Professional', 'Friendly', 'Enthusiastic']} picked={1} />
+              <Choice label="Length" options={['Concise', 'Standard', 'Detailed']} picked={0} />
+            </Tool>
+            <Tool title="History" body="Every scan, letter and tailored resume is saved to your account, so you can compare jobs.">
+              <ul>
+                {[
+                  ['Frontend Engineer, Northwind Labs', 72],
+                  ['UI Engineer, Fernhill', 81],
+                  ['Web Developer, Marlow & Sons', 58],
+                ].map(([job, score]) => (
+                  <li key={job} className="flex justify-between gap-4 border-b border-border py-3 first:pt-0 last:border-b-0">
+                    <span className="truncate">{job}</span>
+                    <span className="font-semibold">{score}%</span>
+                  </li>
+                ))}
+              </ul>
+            </Tool>
+          </ul>
+        </div>
+      </section>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { title: 'Smart Resume Analysis', icon: FileSearch, desc: 'AI-powered evaluation identifies strengths, gaps, and improvement areas instantly.' },
-              { title: 'ATS Optimization', icon: Target, desc: 'See how Applicant Tracking Systems parse your resume before you submit.' },
-              { title: 'Keyword Matching', icon: Zap, desc: 'Extract key qualifications from job postings and tailor your resume perfectly.' },
-              { title: 'Cover Letter AI', icon: FileText, desc: 'Generate personalized, compelling cover letters tailored to each role.' },
-              { title: 'Skills Analytics', icon: BarChart3, desc: 'Comprehensive breakdown of your technical and soft skills matrix.' },
-              { title: 'Match Scoring', icon: TrendingUp, desc: 'Precise score showing how well your profile aligns with requirements.' }
-            ].map((f, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.1 }}
-                className="group relative p-8 rounded-2xl border border-border bg-card hover:border-primary/50 transition-all duration-300 hover:shadow-lg"
-              >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
-                  <f.icon className="w-6 h-6" />
-                </div>
-                <h3 className="text-xl font-bold text-foreground mb-3">{f.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  {f.desc}
-                </p>
-              </motion.div>
+      <section id="questions" className="border-t border-border">
+        <div className={`${wrap} grid gap-10 py-20 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-20 lg:py-24`}>
+          <h2 className="text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] lg:text-[42px]">Questions</h2>
+          <dl>
+            {questions.map(({ question, answer }) => (
+              <div key={question} className="border-t border-border py-6 first:border-t-0 first:pt-0 last:pb-0">
+                <dt className="mb-1.5 text-lg font-semibold tracking-[-0.015em]">{question}</dt>
+                <dd className="max-w-[42em] text-[17px] leading-relaxed text-muted-foreground">{answer}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-20 bg-background">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { label: 'AI-Powered', sub: 'Analysis' },
-              { label: '93%', sub: 'ATS Score Boost' },
-              { label: '2.5x', sub: 'Faster Applications' },
-              { label: '10K+', sub: 'Happy Users' }
-            ].map((stat, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.1 }}
-                className="text-center"
-              >
-                <div className="text-4xl md:text-5xl font-bold text-primary mb-2">{stat.label}</div>
-                <div className="text-muted-foreground font-medium">{stat.sub}</div>
-              </motion.div>
-            ))}
-          </div>
+      <section className="border-t border-border">
+        <div className={`${wrap} flex flex-wrap items-center justify-between gap-6 py-16 lg:py-20`}>
+          <h2 className="text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] lg:text-[42px]">Have a posting open? Check it now.</h2>
+          <Button asChild size="lg">
+            <Link href="/dashboard">Scan my resume</Link>
+          </Button>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-24 bg-muted/30">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              Ready to Accelerate Your Career?
-            </h2>
-            <p className="text-muted-foreground text-lg mb-10 max-w-2xl mx-auto">
-              Join thousands of professionals who landed their dream jobs faster with AI-powered tools
-            </p>
-            <MotionLink
-              href="/dashboard"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <Button size="lg" className="h-14 px-10 text-base font-semibold rounded-xl shadow-lg">
-                Get Started Free
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </MotionLink>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-12 border-t border-border bg-background">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <Image src="/icon.png" alt="ATS logo" width={32} height={32} className="rounded-lg" />
-              <span className="text-xl font-bold text-foreground">ATS</span>
-            </div>
-
-            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-              <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
-              <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
-              <Link href="/contact" className="hover:text-foreground transition-colors">Contact</Link>
-            </div>
-
-            <div className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} ATS. All rights reserved.
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

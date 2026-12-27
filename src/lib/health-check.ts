@@ -40,12 +40,16 @@ export async function runDependencyHealthChecks(): Promise<{
   const convexStart = Date.now()
   let convex: ServiceHealth = { status: process.env.NEXT_PUBLIC_CONVEX_URL ? 'degraded' : 'missing' }
   if (process.env.NEXT_PUBLIC_CONVEX_URL) {
-    try {
-      const client = getClient()
-      await withTimeout(client.query('functions:getUserStats', { userId: '__healthcheck__' }), 2000)
-      convex = { status: 'ok', latencyMs: Date.now() - convexStart }
-    } catch {
-      convex = { status: 'degraded', latencyMs: Date.now() - convexStart, details: 'Convex query probe failed' }
+    if (!process.env.CONVEX_DEPLOY_KEY) {
+      convex = { status: 'degraded', details: 'CONVEX_DEPLOY_KEY is not set' }
+    } else {
+      try {
+        const client = getClient()
+        await withTimeout(client.query('functions:getUserStats', { userId: '__healthcheck__' }), 2000)
+        convex = { status: 'ok', latencyMs: Date.now() - convexStart }
+      } catch {
+        convex = { status: 'degraded', latencyMs: Date.now() - convexStart, details: 'Convex query probe failed' }
+      }
     }
   }
 

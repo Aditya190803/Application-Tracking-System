@@ -1,23 +1,16 @@
 'use client'
 
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  CheckCircle,
-  Loader2,
-  Sparkles,
-  Target,
-  TrendingUp,
-  Zap,
-} from 'lucide-react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { GenerationProgress } from '@/components/dashboard/GenerationProgress'
+import { SideBySide } from '@/components/scan/SideBySide'
+import { Verdict } from '@/components/scan/Verdict'
+import { Button } from '@/components/ui/button'
+import { AlertCircle, ArrowLeft, CheckCircle, Loader2 } from '@/components/ui/icons'
 import { useGenerationFlow } from '@/hooks/useGenerationFlow'
+import { useResumes } from '@/hooks/useResumes'
 import { withHttpRetry } from '@/lib/client-retry'
 
 interface AnalysisResult {
@@ -69,6 +62,7 @@ const LOADING_STEPS = [
 export default function AnalysisSlugPage() {
   const { slug } = useParams<{ slug: string }>()
   const router = useRouter()
+  const { resumes, isLoading: isLoadingResumes } = useResumes(100)
   const [isLoading, setIsLoading] = useState(true)
   const [retryMessage, setRetryMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -257,20 +251,30 @@ export default function AnalysisSlugPage() {
     fetchAnalysis()
   }, [generateAnalysis, slug])
 
-  const getScoreGradient = (score: number) => {
-    if (score >= 80) return 'from-emerald-500 to-emerald-400'
-    if (score >= 60) return 'from-amber-500 to-orange-400'
-    return 'from-red-500 to-rose-400'
-  }
+  const matchedSkills = useMemo(
+    () => Array.from(new Set(result?.skillsMatch?.matched || [])).sort((a, b) => a.localeCompare(b)),
+    [result]
+  )
+  const missingSkills = useMemo(
+    () => Array.from(new Set(result?.skillsMatch?.missing || [])).sort((a, b) => a.localeCompare(b)),
+    [result]
+  )
 
-  const matchedSkills = Array.from(new Set(result?.skillsMatch?.matched || [])).sort((a, b) => a.localeCompare(b))
-  const missingSkills = Array.from(new Set(result?.skillsMatch?.missing || [])).sort((a, b) => a.localeCompare(b))
+  // A scan keeps the resume's name, not its text, so the text comes from the saved resume
+  const resumeText =
+    pendingRequest?.resumeText ?? resumes.find((resume) => resume.name === item?.resumeName)?.textContent ?? null
+
+  const getScoreTone = (score: number) => {
+    if (score >= 75) return 'Strong match.'
+    if (score >= 55) return 'Close, with gaps to close.'
+    return 'Several gaps to close before you apply.'
+  }
 
   if (isLoading && !isGenerating) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <Loader2 className="w-8 h-8 animate-spin text-signal" />
           <p className="text-muted-foreground font-medium">Loading analysis...</p>
         </div>
       </div>
@@ -279,18 +283,20 @@ export default function AnalysisSlugPage() {
 
   if (isGenerating) {
     return (
-      <div className="min-h-screen bg-background p-8">
+      <div className="px-5 pb-20 pt-8 sm:px-6">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col items-center justify-center py-32 space-y-8">
-            <div className="relative">
-              <div className="absolute -inset-4 bg-primary/20 rounded-full blur-xl animate-pulse" />
-              <div className="relative bg-background p-4 rounded-full border border-primary/30">
-                <Target className="w-12 h-12 text-primary animate-bounce" />
-              </div>
-            </div>
+            <svg viewBox="0 0 220 96" aria-hidden="true" className="h-24 w-56">
+              <path className="join fill-primary" d="M70 22C110 22 110 40 150 40V48C110 48 110 30 70 30Z" />
+              <path className="join fill-primary [animation-delay:.3s]" d="M70 44C110 44 110 22 150 22V30C110 30 110 52 70 52Z" />
+              <path className="join fill-warn [animation-delay:.6s]" d="M70 64C110 64 110 70 150 70V78C110 78 110 72 70 72Z" />
+              <rect x="1" y="1" width="69" height="94" rx="5" className="fill-card stroke-border" />
+              <rect x="150" y="1" width="69" height="94" rx="5" className="fill-card stroke-border" />
+              <path d="M12 26h42M12 48h34M12 68h40M162 26h42M162 44h30M162 74h38" fill="none" strokeWidth="4" strokeLinecap="round" className="stroke-secondary" />
+            </svg>
 
             <GenerationProgress
-              title="Analyzing Your Match"
+              title="Scanning your resume"
               steps={LOADING_STEPS}
               activeStep={loadingStep}
               estimatedSecondsRemaining={estimatedSecondsRemaining}
@@ -303,7 +309,7 @@ export default function AnalysisSlugPage() {
               onClick={cancelGeneration}
               className="mt-2 inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
             >
-              Cancel Analysis
+              Cancel
             </button>
           </div>
         </div>
@@ -315,8 +321,8 @@ export default function AnalysisSlugPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-4 text-center max-w-md">
-          <AlertCircle className="w-12 h-12 text-red-500" />
-          <h2 className="text-xl font-bold text-foreground">Error</h2>
+          <AlertCircle className="w-12 h-12 text-missing-foreground" />
+          <h2 className="text-xl font-semibold text-foreground">Error</h2>
           <p className="text-muted-foreground">{error}</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             {pendingRequest && (
@@ -326,7 +332,7 @@ export default function AnalysisSlugPage() {
                 className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
               >
                 <Loader2 className="w-4 h-4" />
-                Retry Generation
+                Try again
               </button>
             )}
             {pendingRequest && (
@@ -343,21 +349,21 @@ export default function AnalysisSlugPage() {
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
               >
-                Try Shorter Description
+                Try with a shorter posting
               </button>
             )}
             <Link
               href="/dashboard/upload"
               className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
             >
-              Re-upload Resume
+              Upload the resume again
             </Link>
             <Link
               href="/dashboard/analysis"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to Generator
+              Start again
             </Link>
           </div>
         </div>
@@ -369,181 +375,118 @@ export default function AnalysisSlugPage() {
     return null
   }
 
+  const strengths = result.strengths || []
+  const gaps = result.weaknesses || []
+
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-8">
-          <Link
-            href="/dashboard/analysis"
-            className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Analysis
-          </Link>
-          <h1 className="text-2xl font-bold text-foreground mb-2">Resume Analysis</h1>
-          {item?.resumeName && (
-            <p className="text-muted-foreground">
-              Resume: {item.resumeName}
-            </p>
-          )}
-          {generationMeta && (
-            <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
-              {generationMeta.cached ? 'Loaded from cache' : 'Newly generated'}
-              {generationMeta.source && <span>({generationMeta.source})</span>}
-            </div>
-          )}
+    <div className="mx-auto max-w-[81rem] px-5 pb-20 pt-8 sm:px-6 lg:px-12">
+      <Link
+        href="/dashboard/analysis"
+        className="mb-4 inline-flex min-h-9 items-center gap-2 text-[15px] text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft />
+        New scan
+      </Link>
+
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(1.75rem,3.5vw,2.375rem)] font-semibold leading-tight tracking-[-0.035em]">{item?.jobTitle || 'Scan result'}</h1>
+          <p className="mt-1 text-[17px] text-muted-foreground">
+            {[item?.companyName, item?.resumeName && `scanned with ${item.resumeName}`].filter(Boolean).join(', ')}
+          </p>
         </div>
+        <div className="flex flex-wrap gap-2.5">
+          <Button asChild variant="outline">
+            <Link href="/dashboard/cover-letter">Write a cover letter</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/dashboard/resume-builder">Tailor my resume</Link>
+          </Button>
+        </div>
+      </div>
 
-        <div className="space-y-6">
-          <div className="block-card overflow-hidden">
-            <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
-            <div className="relative z-10">
-              <div>
-                <p className="text-muted-foreground mb-2 font-medium">Match Score</p>
-                <div className="flex items-baseline gap-2">
-                  <span className={`text-6xl font-bold bg-gradient-to-r ${getScoreGradient(result.matchScore)} bg-clip-text text-transparent tracking-tighter`}>
-                    {result.matchScore}%
-                  </span>
-                  <span className="text-muted-foreground font-medium">match</span>
-                </div>
-              </div>
-            </div>
-          </div>
+      <div className="mb-4 lg:mb-6">
+        <Verdict
+          score={result.matchScore}
+          note={`${matchedSkills.length} covered, ${missingSkills.length} missing. ${getScoreTone(result.matchScore)}`}
+          changes={result.recommendations || []}
+        >
+          {generationMeta && (
+            <p className="mt-3 text-sm text-muted-foreground">{generationMeta.cached ? 'Loaded from an earlier scan' : 'New scan'}</p>
+          )}
+        </Verdict>
+      </div>
 
-          <div className="block-card">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-lg bg-muted">
-                <BookOpen className="w-5 h-5 text-foreground" />
-              </div>
-              <h2 className="font-semibold text-foreground">Overview</h2>
-            </div>
-            <p className="text-foreground/80 leading-relaxed font-medium">{result.overview}</p>
-          </div>
+      {item?.jobDescription && !(isLoadingResumes && !resumeText) ? (
+        <SideBySide
+          posting={item.jobDescription}
+          resume={resumeText}
+          matched={matchedSkills}
+          missing={missingSkills}
+          postingLabel={item.companyName}
+          resumeLabel={item.resumeName}
+          scroll
+          finder
+        />
+      ) : item?.jobDescription ? (
+        <div role="status" className="flex h-[46rem] items-center justify-center gap-2 rounded-xl border border-border bg-card text-muted-foreground">
+          <Loader2 className="animate-spin" />
+          Loading the two pages…
+        </div>
+      ) : (
+        <KeywordLists matched={matchedSkills} missing={missingSkills} />
+      )}
 
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="block-card">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-primary text-white">
-                  <TrendingUp className="w-5 h-5" />
-                </div>
-                <h2 className="font-semibold text-foreground">Strengths</h2>
-              </div>
-              <ul className="space-y-3">
-                {(result.strengths || []).map((entry, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <CheckCircle className="w-4 h-4 text-foreground mt-0.5 flex-shrink-0" />
-                    <span className="text-foreground/80 text-sm font-medium">{entry}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="block-card">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-amber-50">
-                  <AlertCircle className="w-5 h-5 text-amber-600" />
-                </div>
-                <h2 className="font-semibold text-foreground">Areas to Improve</h2>
-              </div>
-              <ul className="space-y-3">
-                {(result.weaknesses || []).map((entry, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <span className="w-2 h-2 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
-                    <span className="text-foreground/80 text-sm font-medium">{entry}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+      {result.overview && (
+        <section className="mt-12 grid gap-3 border-t border-border pt-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
+          <h2 className="text-[22px] font-semibold tracking-[-0.02em]">Overview</h2>
+          <p className="max-w-[44em] text-[17px] leading-relaxed">{result.overview}</p>
+        </section>
+      )}
 
-          <div className="block-card">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 rounded-lg bg-muted">
-                <Zap className="w-5 h-5 text-foreground" />
-              </div>
-              <h2 className="font-semibold text-foreground">Skills Match</h2>
-            </div>
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <p className="text-sm text-muted-foreground mb-3 font-semibold">Matched Skills</p>
-                <div className="h-64 overflow-y-auto rounded-xl border border-border bg-background/60 p-3">
-                  <div className="space-y-2">
-                    {matchedSkills.length > 0 ? (
-                      matchedSkills.map((skill, i) => (
-                        <div key={skill} className="flex items-start gap-3 rounded-lg border border-border/60 bg-card/80 px-3 py-2">
-                          <span className="mt-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded bg-primary/15 px-1 text-[10px] font-bold text-primary">
-                            {i + 1}
-                          </span>
-                          <span className="text-xs font-semibold uppercase tracking-wide text-foreground/90">
-                            {skill}
-                          </span>
-                        </div>
-                      ))
-                    ) : (
-                      <span className="text-sm text-muted-foreground font-medium">No matched skills found.</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground mb-3 font-semibold">Missing Skills</p>
-                <div className="h-64 overflow-y-auto rounded-xl border border-border bg-background/60 p-3">
-                  <div className="space-y-2">
-                    {missingSkills.length > 0 ? (
-                      missingSkills.map((skill, i) => (
-                        <div key={skill} className="flex items-start gap-3 rounded-lg border border-border/60 bg-card/80 px-3 py-2">
-                          <span className="mt-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded bg-muted px-1 text-[10px] font-bold text-foreground/70">
-                            {i + 1}
-                          </span>
-                          <span className="text-xs font-semibold uppercase tracking-wide text-foreground/85">
-                            {skill}
-                          </span>
-                        </div>
-                      ))
-                    ) : (
-                      <span className="text-sm text-muted-foreground font-medium">No missing skills.</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="block-card">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-lg bg-muted">
-                <Sparkles className="w-5 h-5 text-foreground" />
-              </div>
-              <h2 className="font-semibold text-foreground">Recommendations</h2>
-            </div>
-            <ul className="space-y-3">
-              {(result.recommendations || []).map((entry, i) => (
-                <li key={i} className="flex items-start gap-3">
-                  <ArrowRight className="w-4 h-4 text-foreground mt-0.5 flex-shrink-0" />
-                  <span className="text-foreground/80 text-sm font-medium">{entry}</span>
+      {[
+        { title: 'Strengths', entries: strengths, icon: <CheckCircle className="mt-1 text-primary" /> },
+        { title: 'Gaps', entries: gaps, icon: <AlertCircle className="mt-1 text-missing-foreground" /> },
+      ].map(({ title, entries, icon }) =>
+        entries.length > 0 ? (
+          <section key={title} className="mt-8 grid gap-3 border-t border-border pt-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
+            <h2 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h2>
+            <ul className="max-w-[44em] space-y-3 text-[17px] leading-relaxed">
+              {entries.map((entry, index) => (
+                <li key={index} className="flex gap-3">
+                  {icon}
+                  <span>{entry}</span>
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div className="block-card">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="font-semibold text-foreground">Ready for the next step?</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Use this analysis to generate a targeted cover letter for the same role.
-                </p>
-              </div>
-              <Link
-                href="/dashboard/cover-letter"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary/90"
-              >
-                <Sparkles className="w-4 h-4" />
-                Generate Cover Letter
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+          </section>
+        ) : null
+      )}
     </div>
+  )
+}
+
+/** For older scans that were saved without the posting's text. */
+function KeywordLists({ matched, missing }: { matched: string[]; missing: string[] }) {
+  return (
+    <section aria-label="Keywords" className="grid gap-6 rounded-xl border border-border bg-card p-6 lg:grid-cols-2">
+      {[
+        { title: 'Covered', keywords: matched, tone: 'kw-covered', empty: 'No matching keywords found.' },
+        { title: 'Missing', keywords: missing, tone: 'kw-missing', empty: 'Nothing important is missing.' },
+      ].map((group) => (
+        <div key={group.title}>
+          <h2 className="mb-2 font-semibold">{group.title}</h2>
+          {group.keywords.length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {group.keywords.map((keyword) => (
+                <li key={keyword} className={`kw px-2 py-1 text-[15px] font-medium ${group.tone}`}>{keyword}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[15px] text-muted-foreground">{group.empty}</p>
+          )}
+        </div>
+      ))}
+    </section>
   )
 }
