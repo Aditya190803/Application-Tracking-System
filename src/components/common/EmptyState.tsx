@@ -24,11 +24,11 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
         {...props}
       >
         {Icon && (
-          <div className="w-14 h-14 rounded-[12px] bg-secondary flex items-center justify-center mb-5">
+          <div className="w-14 h-14 rounded-lg bg-secondary flex items-center justify-center mb-5">
             <Icon className="h-6 w-6 text-muted-foreground" />
           </div>
         )}
-        <h3 className="text-xl font-bold text-foreground mb-2">{title}</h3>
+        <h3 className="text-xl font-semibold text-foreground mb-2">{title}</h3>
         <p className="text-muted-foreground mb-6 max-w-md">{description}</p>
         {actionLabel && onAction && (
           <Button onClick={onAction}>{actionLabel}</Button>

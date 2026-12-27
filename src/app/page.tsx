@@ -3,42 +3,79 @@
 import { useUser } from '@stackframe/stack'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
+import { type ReactNode, useEffect } from 'react'
 
 import { SiteFooter } from '@/components/layout'
+import { sampleChanges, sampleMatched, sampleMissing, samplePosting, sampleResume } from '@/components/scan/sample'
+import { SideBySide } from '@/components/scan/SideBySide'
+import { Verdict } from '@/components/scan/Verdict'
+import { Button } from '@/components/ui/button'
 
-const covered = 'kw kw-covered'
-const missing = 'kw kw-missing'
+const wrap = 'mx-auto max-w-[81rem] px-5 sm:px-6 lg:px-12'
 
-const steps = [
+const questions = [
   {
-    title: 'Add your resume',
-    body: 'Upload a PDF once. We keep the text so you can scan it against any job.',
+    question: 'Is this the score an employer sees?',
+    answer:
+      'No. Employers use many different systems, and most don’t share a score. This is an AI estimate of how closely your resume matches one posting, so use it to find gaps, not to predict a decision.',
   },
   {
-    title: 'Paste the job posting',
-    body: 'Use the whole posting, not a summary. The more of it we read, the better the match.',
+    question: 'Which files can I upload?',
+    answer: 'PDF resumes with selectable text, up to 20 MB. A scanned picture of a resume can’t be read.',
   },
   {
-    title: 'Read the scan',
-    body: 'You get a match score, the keywords you cover, the ones you miss, and what to change first.',
+    question: 'Will it add things I haven’t done?',
+    answer: 'It can suggest wording that goes too far. Read every suggestion and keep only what is true.',
+  },
+  {
+    question: 'Can I see how it works?',
+    answer: 'Yes. The source code is on GitHub.',
   },
 ]
 
-const tools = [
-  {
-    title: 'Cover letters',
-    body: 'Write a letter for the same job, in a professional, friendly or enthusiastic tone, at the length you pick. Export it as a Word file.',
-  },
-  {
-    title: 'Resume builder',
-    body: 'Turn your resume into a tailored LaTeX resume for one job, then edit it and download the PDF.',
-  },
-  {
-    title: 'History',
-    body: 'Every scan, letter and tailored resume is saved, so you can compare jobs and reuse what worked.',
-  },
-]
+/** Pale ribbons running behind the opening, like the ones that join the two pages. */
+function Backdrop() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1440 620"
+      preserveAspectRatio="none"
+      className="absolute inset-x-0 top-0 -z-10 h-[38rem] w-full fill-primary"
+    >
+      <path fillOpacity=".045" d="M0 60C640 60 800 420 1440 420V500C800 500 640 140 0 140Z" />
+      <path fillOpacity=".04" d="M0 330C620 330 820 40 1440 40V130C820 130 620 420 0 420Z" />
+      <path fillOpacity=".035" d="M0 480C560 480 880 210 1440 210V260C880 260 560 530 0 530Z" />
+      <path className="fill-warn" fillOpacity=".05" d="M0 215C600 215 840 560 1440 560V600C840 600 600 255 0 255Z" />
+    </svg>
+  )
+}
+
+function Tool({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+  return (
+    <li className="flex flex-col rounded-xl border border-border bg-card">
+      <div className="flex-1 p-6 text-[15px]" aria-hidden="true">{children}</div>
+      <div className="border-t border-border p-6">
+        <h3 className="mb-1.5 text-lg font-semibold tracking-[-0.015em]">{title}</h3>
+        <p className="text-base leading-relaxed text-muted-foreground">{body}</p>
+      </div>
+    </li>
+  )
+}
+
+function Choice({ label, options, picked }: { label: string; options: string[]; picked: number }) {
+  return (
+    <div className="mb-4">
+      <p className="mb-1.5 font-medium">{label}</p>
+      <div className="grid grid-cols-3 rounded-lg border border-border text-center text-sm">
+        {options.map((option, index) => (
+          <span key={option} className={index === picked ? 'rounded-[7px] bg-covered py-2 font-medium text-covered-foreground' : 'py-2 text-muted-foreground'}>
+            {option}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function HomePage() {
   const user = useUser()
@@ -51,139 +88,98 @@ export default function HomePage() {
   }, [user, router])
 
   return (
-    <div className="bg-background">
-      {/* Opening: the posting, scanned */}
-      <section className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-14 gap-y-12 px-5 pb-24 pt-10 sm:px-6 lg:pt-16">
-        <div className="min-w-0 flex-[1_1_380px]">
-          <h1 className="mb-6 text-[clamp(2.5rem,5.6vw,4.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">
-            Scan the job posting against your resume.
+    <div className="relative isolate overflow-x-clip">
+      <div className="absolute inset-x-0 -top-20 -z-10">
+        <Backdrop />
+      </div>
+
+      <section className={`${wrap} pb-20 pt-8 lg:pt-14`}>
+        <div className="mb-9 lg:mb-14 lg:text-center">
+          <h1 className="max-w-[12em] text-[42px] font-semibold leading-[1.03] tracking-[-0.045em] sm:text-[56px] lg:mx-auto lg:text-[68px]">
+            Put your resume and the job side by side.
           </h1>
-          <p className="mb-8 max-w-[32em] text-[19px] leading-relaxed text-muted-foreground">
-            We read the posting the way screening software does, then show which of its keywords your resume covers and which it doesn&apos;t.
+          <p className="mb-7 mt-5 max-w-[33em] text-[17px] leading-normal text-muted-foreground lg:mx-auto lg:text-[19px]">
+            ATS joins every keyword in the posting to the line on your resume that covers it. The ones your resume is missing get their own list.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/dashboard"
-              className="inline-flex min-h-13 items-center rounded-full bg-primary px-7 text-[17px] font-semibold text-primary-foreground hover:bg-primary/90"
-            >
-              Scan my resume
-            </Link>
-            <Link
-              href="/how-it-works"
-              className="inline-flex min-h-13 items-center rounded-full border-[1.5px] border-foreground px-7 text-[17px] font-semibold hover:bg-foreground/5"
-            >
-              See how it works
-            </Link>
+          <div className="flex flex-wrap gap-2.5 lg:justify-center">
+            <Button asChild size="lg">
+              <Link href="/dashboard">Scan my resume</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/how-it-works">How it works</Link>
+            </Button>
           </div>
         </div>
 
-        <figure className="m-0 min-w-0 flex-[1_1_440px]">
-          <div className="relative overflow-hidden rounded-[14px] bg-card p-7 text-[15px] leading-[1.9]">
-            <div className="scan-beam" aria-hidden="true" />
-            <p className="mb-2.5 text-[17px] font-bold">Frontend Engineer, Northwind Labs</p>
-            <p className="mb-2.5">
-              You&apos;ll build our product in <span className={covered}>React</span> and{' '}
-              <span className={covered}>TypeScript</span> on <span className={covered}>Next.js</span>, talking to{' '}
-              <span className={covered}>REST APIs</span> and a <span className={missing}>GraphQL</span> gateway.
-            </p>
-            <p className="mb-2.5">
-              You write tests that matter, including end-to-end tests in <span className={missing}>Playwright</span>. You
-              care about <span className={covered}>accessibility</span> and have shipped components for{' '}
-              <span className={missing}>design systems</span>.
-            </p>
-            <p className="m-0">
-              Strong <span className={covered}>TypeScript</span> and <span className={covered}>Git</span> habits expected.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-5 border-t border-border pt-4 text-sm">
-              <span><span className={covered}>7</span> covered</span>
-              <span><span className={missing}>3</span> missing</span>
-            </div>
-          </div>
-          <figcaption className="mt-2.5 text-sm text-muted-foreground">An example scan of a sample posting</figcaption>
-        </figure>
-      </section>
-
-      {/* What a scan gives you */}
-      <section className="bg-ink py-20 text-ink-foreground">
-        <div className="mx-auto flex max-w-6xl flex-wrap gap-x-16 gap-y-12 px-5 sm:px-6">
-          <div className="min-w-0 flex-[1_1_320px]">
-            <h2 className="mb-4 text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
-              One scan, three answers.
-            </h2>
-            <p className="max-w-[28em] text-lg leading-relaxed text-ink-muted">
-              How close you are, what the posting wants that your resume doesn&apos;t say, and the edits that close the gap.
-            </p>
-          </div>
-          <div className="min-w-0 flex-[1.4_1_440px]">
-            <div className="flex flex-wrap items-end gap-x-10 gap-y-6 border-b border-ink-line pb-8">
-              <div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-[88px] font-extrabold leading-none tracking-[-0.04em]">72</span>
-                  <span className="text-xl text-ink-muted">% match</span>
-                </div>
-                <div className="mt-4 h-2.5 w-64 max-w-full overflow-hidden rounded-full bg-ink-raised">
-                  <div className="h-full w-[72%] bg-signal" />
-                </div>
-              </div>
-              <p className="m-0 max-w-[18em] text-[17px] leading-relaxed text-ink-muted">
-                7 of the posting&apos;s 10 keywords are already in your resume.
-              </p>
-            </div>
-            <ul className="m-0 list-none p-0 text-[17px] leading-relaxed">
-              <li className="border-b border-ink-line py-4">Add a line on end-to-end testing with Playwright, if you&apos;ve used it.</li>
-              <li className="border-b border-ink-line py-4">Name the design system work from your checkout project.</li>
-              <li className="py-4">Put TypeScript in your summary. The posting asks for it twice.</li>
-            </ul>
-            <p className="mt-2 text-sm text-ink-muted">Example result</p>
-          </div>
+        <SideBySide
+          posting={samplePosting}
+          resume={sampleResume}
+          matched={sampleMatched}
+          missing={sampleMissing}
+          postingLabel="Northwind Labs"
+          resumeLabel="asha-rao-resume.pdf"
+        />
+        <div className="mt-4 lg:mt-11">
+          <Verdict score={72} note="7 of 10 keywords covered" changes={sampleChanges} />
         </div>
+        <p className="mt-4 text-sm text-muted-foreground">Sample scan. The person and the companies on this page are made up.</p>
       </section>
 
-      {/* The sequence */}
-      <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6">
-        <h2 className="mb-12 max-w-[16em] text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
-          From resume to scan in three steps.
-        </h2>
-        <ol className="m-0 grid list-none gap-x-10 gap-y-10 p-0 md:grid-cols-3">
-          {steps.map((step, index) => (
-            <li key={step.title} className="border-t-2 border-foreground pt-5">
-              <span className="mb-3 block text-[15px] font-semibold text-muted-foreground">Step {index + 1}</span>
-              <h3 className="mb-2 text-xl font-bold">{step.title}</h3>
-              <p className="m-0 text-[17px] leading-relaxed text-muted-foreground">{step.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Tools that use the same scan */}
       <section className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap gap-x-16 gap-y-10 px-5 py-24 sm:px-6">
-          <h2 className="min-w-0 flex-[1_1_300px] text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
-            Then finish the application in the same place.
+        <div className={`${wrap} py-20 lg:py-24`}>
+          <h2 className="mb-10 max-w-[17em] text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] lg:text-[42px]">
+            Finish the application from the same scan.
           </h2>
-          <dl className="m-0 min-w-0 flex-[1.4_1_440px]">
-            {tools.map((tool) => (
-              <div key={tool.title} className="border-b border-border py-5 first:pt-0 last:border-b-0">
-                <dt className="mb-1.5 text-xl font-bold">{tool.title}</dt>
-                <dd className="m-0 text-[17px] leading-relaxed text-muted-foreground">{tool.body}</dd>
+          <ul className="grid gap-4 lg:grid-cols-3">
+            <Tool title="Tailored resume" body="Rebuild your resume for one job in LaTeX, edit it and download the PDF. Every version is kept.">
+              <pre className="overflow-hidden font-mono text-[13px] leading-[1.9] text-muted-foreground">
+                {'\\resumeItem{Started the '}
+                <span className="kw kw-covered">design system</span>
+                {'\n  used by three product teams}\n\\resumeItem{Moved order history\n  off older REST APIs}'}
+              </pre>
+            </Tool>
+            <Tool title="Cover letter" body="Write a letter for the same job. Pick how it sounds and how long it is, then download it as a PDF or Word file.">
+              <Choice label="Tone" options={['Professional', 'Friendly', 'Enthusiastic']} picked={1} />
+              <Choice label="Length" options={['Concise', 'Standard', 'Detailed']} picked={0} />
+            </Tool>
+            <Tool title="History" body="Every scan, letter and tailored resume is saved to your account, so you can compare jobs.">
+              <ul>
+                {[
+                  ['Frontend Engineer, Northwind Labs', 72],
+                  ['UI Engineer, Fernhill', 81],
+                  ['Web Developer, Marlow & Sons', 58],
+                ].map(([job, score]) => (
+                  <li key={job} className="flex justify-between gap-4 border-b border-border py-3 first:pt-0 last:border-b-0">
+                    <span className="truncate">{job}</span>
+                    <span className="font-semibold">{score}%</span>
+                  </li>
+                ))}
+              </ul>
+            </Tool>
+          </ul>
+        </div>
+      </section>
+
+      <section id="questions" className="border-t border-border">
+        <div className={`${wrap} grid gap-10 py-20 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-20 lg:py-24`}>
+          <h2 className="text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] lg:text-[42px]">Questions</h2>
+          <dl>
+            {questions.map(({ question, answer }) => (
+              <div key={question} className="border-t border-border py-6 first:border-t-0 first:pt-0 last:pb-0">
+                <dt className="mb-1.5 text-lg font-semibold tracking-[-0.015em]">{question}</dt>
+                <dd className="max-w-[42em] text-[17px] leading-relaxed text-muted-foreground">{answer}</dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      {/* Close */}
-      <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-6 rounded-[18px] bg-card px-7 py-10 sm:px-10">
-          <h2 className="m-0 max-w-[18em] text-[clamp(1.75rem,3vw,2.25rem)] font-extrabold leading-tight tracking-[-0.02em]">
-            Have a job posting open? Scan it now.
-          </h2>
-          <Link
-            href="/dashboard"
-            className="inline-flex min-h-13 items-center rounded-full bg-primary px-7 text-[17px] font-semibold text-primary-foreground hover:bg-primary/90"
-          >
-            Scan my resume
-          </Link>
+      <section className="border-t border-border">
+        <div className={`${wrap} flex flex-wrap items-center justify-between gap-6 py-16 lg:py-20`}>
+          <h2 className="text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] lg:text-[42px]">Have a posting open? Check it now.</h2>
+          <Button asChild size="lg">
+            <Link href="/dashboard">Scan my resume</Link>
+          </Button>
         </div>
       </section>
 

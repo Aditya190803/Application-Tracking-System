@@ -4,6 +4,11 @@ import { useUser } from '@stackframe/stack'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import { Button } from '@/components/ui/button'
+import { ArrowRight } from '@/components/ui/icons'
+import { useHistory } from '@/hooks/useHistory'
+import type { HistoryItem } from '@/types/domain'
+
 interface UserStats {
   resumeCount: number
   analysisCount: number
@@ -12,11 +17,6 @@ interface UserStats {
 }
 
 const tools = [
-  {
-    title: 'Resumes',
-    description: 'Add a PDF, or pick which version to use.',
-    href: '/dashboard/upload',
-  },
   {
     title: 'Cover letters',
     description: 'Write a letter for a job, in the tone and length you pick.',
@@ -28,17 +28,28 @@ const tools = [
     href: '/dashboard/resume-builder',
   },
   {
-    title: 'History',
-    description: 'Open any past scan, letter or tailored resume.',
-    href: '/dashboard/history',
+    title: 'Resumes',
+    description: 'Add a PDF, or remove one you no longer use.',
+    href: '/dashboard/upload',
   },
 ]
+
+function scoreOf(item: HistoryItem): number | null {
+  try {
+    const score = JSON.parse(item.result)?.matchScore
+    return typeof score === 'number' ? score : null
+  } catch {
+    return null
+  }
+}
 
 export default function DashboardPage() {
   const user = useUser()
   const firstName = user?.displayName?.split(' ')[0] || 'there'
   const [stats, setStats] = useState<UserStats | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const { filterItems, isLoading: isLoadingHistory } = useHistory(12)
+  const recentScans = filterItems('analysis').slice(0, 5)
 
   useEffect(() => {
     async function fetchStats() {
@@ -73,57 +84,83 @@ export default function DashboardPage() {
   const hasResume = (stats?.resumeCount ?? 0) > 0
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-6">
-      <h1 className="mb-8 text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-tight tracking-[-0.02em]">
-        Hi {firstName}. {hasResume || isLoading ? 'Paste your next job posting.' : 'Start by adding your resume.'}
-      </h1>
-
-      {/* The one main action */}
-      <section className="mb-12 flex flex-wrap items-center justify-between gap-6 rounded-[18px] bg-ink px-7 py-8 text-ink-foreground sm:px-9">
-        <div className="min-w-0 max-w-[34em]">
-          <h2 className="mb-2 text-2xl font-bold tracking-[-0.01em]">
-            {hasResume || isLoading ? 'Scan a new job' : 'Add your resume'}
-          </h2>
-          <p className="m-0 text-[17px] leading-relaxed text-ink-muted">
-            {hasResume || isLoading
-              ? 'Paste the posting and pick a resume. You get a match score and the keywords you still need.'
-              : 'Upload a PDF resume. Then you can scan it against any job posting.'}
+    <div className="mx-auto max-w-[81rem] px-5 pb-20 pt-10 sm:px-6 lg:px-12">
+      <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h1 className="text-[clamp(2rem,4vw,2.625rem)] font-semibold leading-tight tracking-[-0.035em]">Hi {firstName}.</h1>
+          <p className="mt-1.5 max-w-[34em] text-[17px] text-muted-foreground">
+            {hasResume || isLoading ? 'Paste a posting to see how your resume lines up with it.' : 'Add your resume first. Then you can scan it against any posting.'}
           </p>
         </div>
-        <Link
-          href={hasResume || isLoading ? '/dashboard/analysis' : '/dashboard/upload'}
-          className="inline-flex min-h-12 items-center rounded-full bg-signal px-6 text-base font-bold text-signal-foreground hover:bg-signal/90"
-        >
-          {hasResume || isLoading ? 'Start a scan' : 'Add a resume'}
-        </Link>
-      </section>
+        <Button asChild size="lg">
+          <Link href={hasResume || isLoading ? '/dashboard/analysis' : '/dashboard/upload'}>
+            {hasResume || isLoading ? 'Start a scan' : 'Add a resume'}
+          </Link>
+        </Button>
+      </div>
 
-      <div className="flex flex-wrap gap-x-16 gap-y-12">
-        {/* Figures */}
-        <section className="min-w-0 flex-[1_1_260px]" aria-label="Your numbers">
-          <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-7">
-            {figures.map((figure) => (
-              <div key={figure.label} className="flex flex-col-reverse">
-                <dt className="mt-1.5 text-[15px] text-muted-foreground">{figure.label}</dt>
-                <dd className="m-0 text-[44px] font-extrabold leading-none tracking-[-0.03em]">
-                  {isLoading ? <span className="inline-block h-10 w-12 animate-pulse rounded-md bg-secondary" /> : figure.value}
-                </dd>
+      <dl className="mb-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-4" aria-label="Your numbers">
+        {figures.map((figure) => (
+          <div key={figure.label} className="flex flex-col-reverse justify-end bg-card px-6 py-5">
+            <dt className="mt-1 text-[15px] text-muted-foreground">{figure.label}</dt>
+            <dd className="text-[40px] font-semibold leading-none tracking-[-0.045em]">
+              {isLoading ? <span className="inline-block h-9 w-12 animate-pulse rounded-md bg-secondary" /> : figure.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-12">
+        <section>
+          <div className="mb-3 flex items-baseline justify-between gap-4">
+            <h2 className="text-xl font-semibold tracking-[-0.02em]">Recent scans</h2>
+            <Link href="/dashboard/history" className="text-[15px] text-muted-foreground underline underline-offset-4 hover:text-foreground">All history</Link>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
+            {isLoadingHistory ? (
+              <div className="space-y-4 p-6" role="status" aria-label="Loading your scans">
+                {[0, 1, 2].map((row) => <div key={row} className="h-6 animate-pulse rounded-md bg-secondary" />)}
               </div>
-            ))}
-          </dl>
+            ) : recentScans.length === 0 ? (
+              <p className="p-6 text-muted-foreground">Your scans will show up here, so you can compare jobs.</p>
+            ) : (
+              <ul>
+                {recentScans.map((scan) => {
+                  const score = scoreOf(scan)
+                  const job = scan.type === 'analysis' ? scan.jobTitle : undefined
+                  return (
+                    <li key={scan.id} className="border-b border-border last:border-b-0">
+                      <Link href={`/dashboard/analysis/${scan.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 px-5 py-4 hover:bg-background focus-visible:-outline-offset-2 sm:grid-cols-[minmax(0,1fr)_7rem_3.5rem] sm:px-6">
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium">{job || (scan.resumeName ? `Scan of ${scan.resumeName}` : 'Resume scan')}</span>
+                          <span className="block truncate text-sm text-muted-foreground">
+                            {[scan.companyName, new Date(scan.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })].filter(Boolean).join(', ')}
+                          </span>
+                        </span>
+                        <span aria-hidden="true" className="hidden h-1.5 overflow-hidden rounded-sm bg-secondary sm:block">
+                          <span className="block h-full bg-primary" style={{ width: `${score ?? 0}%` }} />
+                        </span>
+                        <span className="text-right text-lg font-semibold tracking-[-0.02em]">{score === null ? '–' : `${score}%`}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
         </section>
 
-        {/* Other tools */}
-        <nav className="min-w-0 flex-[1.6_1_420px]" aria-label="Tools">
-          <ul className="m-0 list-none p-0">
+        <nav aria-label="Tools">
+          <h2 className="mb-3 text-xl font-semibold tracking-[-0.02em]">Other tools</h2>
+          <ul className="border-t border-border">
             {tools.map((tool) => (
-              <li key={tool.href} className="border-b border-border last:border-b-0">
+              <li key={tool.href} className="border-b border-border">
                 <Link href={tool.href} className="group flex items-center justify-between gap-4 py-4">
                   <span className="min-w-0">
-                    <span className="block text-lg font-bold group-hover:text-covered-foreground">{tool.title}</span>
+                    <span className="block font-medium group-hover:text-primary">{tool.title}</span>
                     <span className="block text-[15px] text-muted-foreground">{tool.description}</span>
                   </span>
-                  <span className="shrink-0 text-[15px] font-semibold text-muted-foreground group-hover:text-foreground">Open</span>
+                  <ArrowRight className="text-muted-foreground group-hover:text-primary" />
                 </Link>
               </li>
             ))}

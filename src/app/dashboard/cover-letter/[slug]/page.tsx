@@ -1,15 +1,5 @@
 'use client'
 
-import {
-  AlertCircle,
-  ArrowLeft,
-  ChevronDown,
-  Copy,
-  Download,
-  FileText,
-  Loader2,
-  Sparkles,
-} from 'lucide-react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -24,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { AlertCircle, ArrowLeft, ChevronDown, Copy, Download, FileText, Loader2, Sparkles } from '@/components/ui/icons'
 import { useGenerationFlow } from '@/hooks/useGenerationFlow'
 import { withHttpRetry } from '@/lib/client-retry'
 import {
@@ -255,16 +246,16 @@ export default function CoverLetterSlugPage() {
     return (
       <div className="px-5 pb-20 pt-8 sm:px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="mt-8 p-12 rounded-[18px] bg-card border border-border flex flex-col items-center justify-center space-y-8 min-h-[400px]">
+          <div className="mt-8 p-12 rounded-xl bg-card border border-border flex flex-col items-center justify-center space-y-8 min-h-[400px]">
             <div className="relative">
-              <div className="absolute -inset-4 bg-primary/20 rounded-full blur-xl animate-pulse" />
-              <div className="relative bg-background p-4 rounded-full border border-primary/30">
+              <div className="absolute -inset-4 bg-primary/20 rounded-lg blur-xl animate-pulse" />
+              <div className="relative bg-background p-4 rounded-lg border border-primary/30">
                 <FileText className="w-12 h-12 text-primary animate-bounce" />
               </div>
             </div>
 
             <GenerationProgress
-              title="Crafting Your Letter"
+              title="Writing your letter"
               steps={LOADING_STEPS}
               activeStep={loadingStep}
               estimatedSecondsRemaining={estimatedSecondsRemaining}
@@ -275,9 +266,9 @@ export default function CoverLetterSlugPage() {
             <button
               type="button"
               onClick={cancelGeneration}
-              className="mt-2 inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-medium hover:bg-muted transition-colors"
+              className="mt-2 inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
             >
-              Cancel Generation
+              Cancel
             </button>
           </div>
         </div>
@@ -290,17 +281,17 @@ export default function CoverLetterSlugPage() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-4 text-center max-w-md">
           <AlertCircle className="w-12 h-12 text-missing-foreground" />
-          <h2 className="text-xl font-bold text-foreground">Error</h2>
+          <h2 className="text-xl font-semibold text-foreground">Error</h2>
           <p className="text-muted-foreground">{error}</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             {pendingRequest && (
               <button
                 type="button"
                 onClick={() => void generateCoverLetter(pendingRequest)}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-medium hover:bg-muted transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
               >
                 <Loader2 className="w-4 h-4" />
-                Retry Generation
+                Try again
               </button>
             )}
             {pendingRequest && (
@@ -314,29 +305,29 @@ export default function CoverLetterSlugPage() {
                   }
                   void generateCoverLetter(shorter)
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-medium hover:bg-muted transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
               >
-                Try Shorter Description
+                Try with a shorter posting
               </button>
             )}
             <Link
               href="/dashboard/analysis"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-medium hover:bg-muted transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
             >
-              Use Last Analysis
+              Use your last scan
             </Link>
             <Link
               href="/dashboard/upload"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-full font-medium hover:bg-muted transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
             >
               Upload the resume again
             </Link>
             <Link
               href="/dashboard/cover-letter"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to Generator
+              Start again
             </Link>
           </div>
         </div>
@@ -357,9 +348,9 @@ export default function CoverLetterSlugPage() {
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Cover Letter
+            Back to cover letters
           </Link>
-          <h1 className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-extrabold leading-tight tracking-[-0.02em] text-foreground mb-2">Cover Letter</h1>
+          <h1 className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-semibold leading-tight tracking-[-0.035em] text-foreground mb-2">Cover letter</h1>
           {item?.companyName && (
             <p className="text-muted-foreground">
               {item.companyName}
@@ -368,15 +359,15 @@ export default function CoverLetterSlugPage() {
           )}
         </div>
 
-        <div className="p-10 rounded-[18px] bg-card border border-border">
+        <div className="p-10 rounded-xl bg-card border border-border">
           <div className="mb-8 flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-[14px] bg-primary text-primary-foreground flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center">
                 <Sparkles className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-foreground">Your Cover Letter</h2>
-                <p className="text-muted-foreground text-sm font-medium">AI-generated and tailored to your application</p>
+                <h2 className="text-xl font-semibold text-foreground">Your cover letter</h2>
+                <p className="text-muted-foreground text-sm font-medium">Written for this job from your resume. Read it through before you send it.</p>
               </div>
             </div>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
@@ -434,7 +425,7 @@ export default function CoverLetterSlugPage() {
             </div>
           </div>
 
-          <div className="p-8 rounded-[18px] bg-background border border-border min-h-[400px]">
+          <div className="p-8 rounded-xl bg-background border border-border min-h-[400px]">
             <pre className="text-foreground/90 text-lg whitespace-pre-wrap font-sans leading-relaxed ">
               {coverLetter}
             </pre>

@@ -1,12 +1,12 @@
 'use client'
 
 import { useUser } from '@stackframe/stack'
-import { AlertCircle, Clock } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import { ResumeSelect } from '@/components/resume/ResumeSelect'
 import { Button } from '@/components/ui/button'
+import { AlertCircle, Clock } from '@/components/ui/icons'
 import { Textarea } from '@/components/ui/textarea'
 import { useResumes } from '@/hooks/useResumes'
 
@@ -184,31 +184,30 @@ export default function ResumeBuilderStep1Page() {
   }
 
   return (
-    <div className="px-5 pb-20 pt-8 sm:px-6">
-
-      <div className="mx-auto max-w-6xl space-y-8">
+    <div className="mx-auto max-w-[81rem] px-5 pb-20 pt-10 sm:px-6 lg:px-12">
+      <div className="space-y-8">
         <section>
           <p className="mb-3 text-[15px] font-semibold text-muted-foreground">Step 1 of 3</p>
-          <h1 className="text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-tight tracking-[-0.02em] text-foreground">Choose your source</h1>
+          <h1 className="text-[clamp(2rem,4vw,2.625rem)] font-semibold leading-tight tracking-[-0.035em] text-foreground">Tailor a resume to one job</h1>
           <p className="mt-2 max-w-[38em] text-[17px] leading-relaxed text-muted-foreground">
-            Start with current resume + job description, or select an existing match analysis and reuse its exact resume/job description.
+            Pick a resume and paste a job posting, or reuse both from a past scan.
           </p>
         </section>
 
         <div className="grid gap-6 lg:grid-cols-5">
-          <section className="rounded-[18px] bg-card p-6 lg:col-span-3 sm:p-8">
-            <div className="mb-4 flex flex-wrap gap-1 rounded-full border border-border bg-card p-1">
+          <section className="rounded-xl border border-border bg-card p-6 lg:col-span-3 sm:p-8">
+            <div className="mb-4 flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1">
               <button
                 type="button"
                 onClick={() => setInputMode('manual')}
-                className={`flex-1 rounded-full px-4 py-2.5 text-[15px] font-semibold ${inputMode === 'manual' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
+                className={`flex-1 rounded-lg px-4 py-2.5 text-[15px] font-semibold ${inputMode === 'manual' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
               >
                 Pick resume and job
               </button>
               <button
                 type="button"
                 onClick={() => setInputMode('analysis')}
-                className={`flex-1 rounded-full px-4 py-2.5 text-[15px] font-semibold ${inputMode === 'analysis' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
+                className={`flex-1 rounded-lg px-4 py-2.5 text-[15px] font-semibold ${inputMode === 'analysis' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
               >
                 Use a past scan
               </button>
@@ -253,7 +252,7 @@ export default function ResumeBuilderStep1Page() {
                   recentAnalyses.map((analysis) => {
                     const resumeExists = resumes.some((item) => item.name === analysis.resumeName)
                     return (
-                      <div key={analysis.id} className="rounded-[12px] border border-border bg-background p-4">
+                      <div key={analysis.id} className="rounded-lg border border-border bg-background p-4">
                         <p className="text-sm font-semibold text-foreground">{analysis.jobTitle || 'Saved scan'}</p>
                         <p className="text-xs text-muted-foreground">Resume: {analysis.resumeName || 'Unknown'}</p>
                         <p className="text-xs text-muted-foreground">
@@ -280,7 +279,7 @@ export default function ResumeBuilderStep1Page() {
             )}
 
             {error && (
-              <div role="alert" className="mt-5 rounded-[14px] bg-missing p-4">
+              <div role="alert" className="mt-5 rounded-xl bg-missing p-4">
                 <div className="flex items-center gap-2 text-missing-foreground">
                   <AlertCircle className="h-4 w-4" />
                   <p className="font-medium">{error}</p>
@@ -290,8 +289,8 @@ export default function ResumeBuilderStep1Page() {
           </section>
 
           <aside className="space-y-5 lg:col-span-2 lg:sticky lg:top-6 lg:self-start">
-            <section className="rounded-[18px] bg-card p-6">
-              <h2 className="text-lg font-bold text-foreground">Three steps</h2>
+            <section className="rounded-xl border border-border bg-card p-6">
+              <h2 className="text-lg font-semibold text-foreground">Three steps</h2>
               <ol className="mt-3 list-none space-y-0 p-0 text-[15px]">
                 <li aria-current="step" className="flex gap-3 border-b border-border py-2.5 font-semibold text-foreground"><span className="kw kw-covered px-2 text-xs">1</span>Choose a resume and job</li>
                 <li className="flex gap-3 border-b border-border py-2.5 text-muted-foreground"><span className="kw bg-secondary px-2 text-xs">2</span>Pick a template or upload .tex</li>
@@ -299,10 +298,10 @@ export default function ResumeBuilderStep1Page() {
               </ol>
             </section>
 
-            <section className="rounded-[18px] bg-card p-6">
+            <section className="rounded-xl border border-border bg-card p-6">
               <div className="mb-3 flex items-center gap-2">
                 <Clock className="h-4 w-4 text-muted-foreground" />
-                <h2 className="text-lg font-bold text-foreground">Tips</h2>
+                <h2 className="text-lg font-semibold text-foreground">Tips</h2>
               </div>
               <ul className="space-y-2 text-[15px] leading-relaxed text-muted-foreground">
                 <li>Paste the full job description for better keyword matches.</li>

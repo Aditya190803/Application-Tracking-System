@@ -1,8 +1,8 @@
 'use client'
 
-import { Check, ChevronDown, FileText, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 
+import { Check, ChevronDown, FileText, Loader2 } from '@/components/ui/icons'
 import { useResumes } from '@/hooks/useResumes'
 import type { ResumeItem } from '@/types/domain'
 
@@ -24,7 +24,7 @@ export function ResumeSelect({ onSelect, selectedName }: ResumeSelectProps) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 px-4 py-3 rounded-[12px] bg-background border border-border">
+      <div className="flex items-center gap-2 px-4 py-3 rounded-lg bg-background border border-border">
         <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
         <span className="text-sm text-muted-foreground">Loading resumes…</span>
       </div>
@@ -33,7 +33,7 @@ export function ResumeSelect({ onSelect, selectedName }: ResumeSelectProps) {
 
   if (error) {
     return (
-      <div className="flex items-center gap-3 px-4 py-3 rounded-[12px] bg-missing">
+      <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-missing">
         <FileText className="w-5 h-5 text-missing-foreground" />
         <div className="flex-1">
           <span className="text-sm font-semibold text-missing-foreground">Resumes didn&apos;t load</span>
@@ -45,7 +45,7 @@ export function ResumeSelect({ onSelect, selectedName }: ResumeSelectProps) {
 
   if (resumes.length === 0) {
     return (
-      <div className="flex items-center gap-3 px-4 py-3 rounded-[12px] bg-secondary">
+      <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-secondary">
         <FileText className="w-5 h-5 text-muted-foreground" />
         <div className="flex-1">
           <span className="text-[15px] font-semibold text-foreground">No saved resumes</span>
@@ -53,7 +53,7 @@ export function ResumeSelect({ onSelect, selectedName }: ResumeSelectProps) {
         </div>
         <a
           href="/dashboard/upload"
-          className="inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
         >
           Upload
         </a>
@@ -67,13 +67,13 @@ export function ResumeSelect({ onSelect, selectedName }: ResumeSelectProps) {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
-        className="w-full flex items-center gap-3 px-4 py-3 rounded-[12px] bg-card border border-input hover:border-foreground transition-colors text-left"
+        className="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-card border border-input hover:border-foreground transition-colors text-left"
       >
-        <div className="p-2 rounded-[8px] bg-secondary text-foreground">
+        <div className="p-2 rounded-md bg-secondary text-foreground">
           <FileText className="w-4 h-4" />
         </div>
         <div className="flex-1 min-w-0">
-          <span className="block text-[15px] font-bold text-foreground truncate">
+          <span className="block text-[15px] font-semibold text-foreground truncate">
             {currentSelection || 'Select a resume'}
           </span>
           <span className="text-sm text-muted-foreground">{resumes.length} resume{resumes.length !== 1 ? 's' : ''} available</span>
@@ -87,7 +87,7 @@ export function ResumeSelect({ onSelect, selectedName }: ResumeSelectProps) {
             className="fixed inset-0 z-10"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute top-full left-0 right-0 mt-2 z-20 rounded-[12px] bg-card border border-border overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="absolute top-full left-0 right-0 mt-2 z-20 rounded-lg bg-card border border-border overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
             <div className="max-h-64 overflow-y-auto custom-scroll">
               {resumes.map((resume) => (
                 <button
@@ -102,7 +102,7 @@ export function ResumeSelect({ onSelect, selectedName }: ResumeSelectProps) {
                     <span className={`block text-sm font-semibold truncate ${currentSelection === resume.name ? 'text-foreground' : 'text-foreground/80'}`}>{resume.name}</span>
                     <span className="text-xs text-muted-foreground font-medium">
                       {new Date(resume._creationTime).toLocaleDateString()}
-                      {resume.pageCount && ` • ${resume.pageCount} pages`}
+                      {resume.pageCount && `, ${resume.pageCount} ${resume.pageCount === 1 ? 'page' : 'pages'}`}
                     </span>
                   </div>
                   {currentSelection === resume.name && (

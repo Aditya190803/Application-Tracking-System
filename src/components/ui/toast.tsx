@@ -1,7 +1,8 @@
 'use client'
 
-import { AlertCircle, CheckCircle, Info,X } from 'lucide-react'
 import { createContext, ReactNode,useCallback, useContext, useState } from 'react'
+
+import { AlertCircle, CheckCircle, Info, X } from '@/components/ui/icons'
 
 type ToastType = 'success' | 'error' | 'info' | 'warning'
 
@@ -66,9 +67,9 @@ function ToastContainer({ toasts, removeToast }: { toasts: Toast[]; removeToast:
 
 function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
   const icons = {
-    success: <CheckCircle className="w-5 h-5 text-[#7fe0b8]" />,
-    error: <X className="w-5 h-5 text-[#f6b38c]" />,
-    warning: <AlertCircle className="w-5 h-5 text-[#f6b38c]" />,
+    success: <CheckCircle className="w-5 h-5 text-[#9db8ff]" />,
+    error: <X className="w-5 h-5 text-[#ffb394]" />,
+    warning: <AlertCircle className="w-5 h-5 text-[#ffb394]" />,
     info: <Info className="w-5 h-5 text-ink-muted" />,
   }
 
@@ -89,7 +90,7 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
   return (
     <div
       className={`
-        flex items-center gap-3 px-4 py-3 rounded-[12px] border
+        flex items-center gap-3 px-4 py-3 rounded-lg border
         w-[min(400px,calc(100vw-2rem))] animate-slide-in
         ${backgrounds[toast.type]}
       `}

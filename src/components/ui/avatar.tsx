@@ -1,4 +1,4 @@
-import { User } from "lucide-react"
+import { User } from "@/components/ui/icons"
 import Image from "next/image"
 import * as React from "react"
 

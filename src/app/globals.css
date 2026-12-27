@@ -2,17 +2,17 @@
 @import "tw-animate-css";
 
 /*
- * Scanner design system.
- * One idea: the product reads a job posting against your resume, so the UI
- * looks like a calm instrument. A cool mint-grey ground, deep teal ink, white
- * reading surfaces, and one signal green that only means "covered" or "go".
- * Missing keywords use a warm clay tint. Nothing else gets colour.
+ * Side by side design system.
+ * One idea: the job posting and the resume are two pages on a desk, joined
+ * wherever one answers the other. A pale blue ground, white pages, navy text.
+ * Blue means "covered" and is also the action colour. Orange only ever means
+ * "missing". Nothing else gets colour.
  */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-fira-code), ui-monospace, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -35,6 +35,7 @@
   --color-signal-foreground: var(--signal-foreground);
   --color-covered: var(--covered);
   --color-covered-foreground: var(--covered-foreground);
+  --color-warn: var(--warn);
   --color-missing: var(--missing);
   --color-missing-foreground: var(--missing-foreground);
   --color-ink: var(--ink);
@@ -47,65 +48,65 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
-  --radius-3xl: 18px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 10px;
+  --radius-3xl: 10px;
 }
 
 :root {
-  --radius: 14px;
+  --radius: 10px;
 
-  --background: #edf1ee;
-  --foreground: #0e3b3d;
+  --background: #edf2fa;
+  --foreground: #101a33;
 
   --card: #ffffff;
-  --card-foreground: #0e3b3d;
+  --card-foreground: #101a33;
   --popover: #ffffff;
-  --popover-foreground: #0e3b3d;
+  --popover-foreground: #101a33;
 
-  /* Primary action: deep teal pill */
-  --primary: #0e3b3d;
-  --primary-foreground: #edf1ee;
+  --primary: #2350d8;
+  --primary-foreground: #ffffff;
 
-  --secondary: #dce4df;
-  --secondary-foreground: #0e3b3d;
+  --secondary: #e3eaf6;
+  --secondary-foreground: #101a33;
 
-  --muted: #e3e9e5;
-  --muted-foreground: #3f5f5f;
+  --muted: #e8eef8;
+  --muted-foreground: #4f5b76;
 
-  --accent: #dce4df;
-  --accent-foreground: #0e3b3d;
+  --accent: #e3eaf6;
+  --accent-foreground: #101a33;
 
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
 
-  --border: #d3ddd7;
-  --input: #c6d2cb;
-  --ring: #12a06e;
+  --border: #d5ddeb;
+  --input: #a9b5ca;
+  --ring: #2350d8;
 
-  /* Signal green: "covered" and the go action on dark surfaces */
-  --signal: #12a06e;
-  --signal-foreground: #062b22;
-  --covered: #cdebdd;
-  --covered-foreground: #0b5a3e;
-  --missing: #fbe3d6;
-  --missing-foreground: #9a3412;
+  /* Covered keywords share the action blue. Missing ones are orange. */
+  --signal: #2350d8;
+  --signal-foreground: #ffffff;
+  --covered: #d9e4ff;
+  --covered-foreground: #17398f;
+  --warn: #e8622c;
+  --missing: #ffe6dc;
+  --missing-foreground: #a3360c;
 
-  /* The dark band used for feature bands */
-  --ink: #0e3b3d;
-  --ink-foreground: #edf1ee;
-  --ink-muted: #9fbdb5;
-  --ink-line: #2e5f5e;
-  --ink-raised: #134647;
+  /* Dark surfaces: notices only */
+  --ink: #101a33;
+  --ink-foreground: #ffffff;
+  --ink-muted: #b3bed4;
+  --ink-line: #33415f;
+  --ink-raised: #1b2745;
 
-  --chart-1: #12a06e;
-  --chart-2: #0e3b3d;
-  --chart-3: #c2410c;
-  --chart-4: #3f5f5f;
-  --chart-5: #9fbdb5;
+  --chart-1: #2350d8;
+  --chart-2: #101a33;
+  --chart-3: #e8622c;
+  --chart-4: #4f5b76;
+  --chart-5: #a9b5ca;
 }
 
 @layer base {
@@ -124,6 +125,11 @@
   h2,
   h3 {
     text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
   }
 
   p {
@@ -150,16 +156,13 @@
     padding: 1.5rem;
   }
 
-  /* Keyword tags: the core visual of the product */
+  /* A keyword marked in running text */
   .kw {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    border-radius: 4px;
-    padding: 0.125rem 0.5rem;
-    font-weight: 600;
-    font-size: 0.9375rem;
-    line-height: 1.6;
+    border-radius: 3px;
+    padding: 1px 3px;
+    font-weight: inherit;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .kw-covered {
@@ -172,26 +175,29 @@
     color: var(--missing-foreground);
   }
 
-  /* The scan line: one orchestrated moment on the landing page */
-  .scan-beam {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 62%;
-    height: 3px;
-    background: var(--signal);
-    box-shadow: 0 0 18px 4px color-mix(in srgb, var(--signal) 35%, transparent);
-    pointer-events: none;
-    animation: scan-sweep 2.8s cubic-bezier(0.65, 0, 0.35, 1) 0.3s 1 both;
+  .kw-active {
+    box-shadow: 0 0 0 1.5px currentColor;
+  }
+
+  /* Resumes are set in the face most of them are sent in */
+  .resume-type {
+    font-family: 'Times New Roman', Times, 'Liberation Serif', serif;
+  }
+
+  /* Waiting for a scan: the ribbons join one after another */
+  .join {
+    animation: join 2.4s ease-in-out infinite;
   }
 }
 
-@keyframes scan-sweep {
-  from {
-    top: 0;
+@keyframes join {
+  0%,
+  100% {
+    opacity: 0.15;
   }
-  to {
-    top: 62%;
+  45%,
+  65% {
+    opacity: 1;
   }
 }
 

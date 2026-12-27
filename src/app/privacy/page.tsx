@@ -4,11 +4,11 @@ import { SiteFooter } from '@/components/layout'
 
 export default function PrivacyPolicyPage() {
     return (
-        <div className="bg-background">
+        <div>
             {/* Content */}
-            <main className="mx-auto max-w-3xl px-5 pb-20 pt-10 sm:px-6">
+            <main className="mx-auto max-w-[81rem] px-5 pb-20 pt-10 sm:px-6 lg:px-12 [&>*]:max-w-3xl">
                 <div className="mb-12">
-                    <h1 className="mb-4 text-[clamp(2.25rem,5vw,3.5rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-foreground">
+                    <h1 className="mb-4 text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-foreground">
                         Privacy Policy
                     </h1>
                     <p className="text-[17px] text-muted-foreground">
@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
 
                 <div className="space-y-10">
                     <section className="border-t border-border pt-8">
-                        <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.01em] text-foreground">
+                        <h2 className="mb-4 text-2xl font-semibold tracking-[-0.035em] text-foreground">
                             Overview
                         </h2>
                         <p className="text-[17px] leading-[1.7] text-foreground">
@@ -27,31 +27,31 @@ export default function PrivacyPolicyPage() {
                     </section>
 
                     <section className="border-t border-border pt-8">
-                        <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.01em] text-foreground">
+                        <h2 className="mb-4 text-2xl font-semibold tracking-[-0.035em] text-foreground">
                             Information We Collect
                         </h2>
                         <div className="grid md:grid-cols-2 gap-8">
                             <div className="space-y-2">
-                                <h4 className="text-foreground font-bold">Account Information</h4>
+                                <h4 className="text-foreground font-semibold">Account Information</h4>
                                 <p className="text-[17px] leading-[1.7] text-muted-foreground">When you create an account, we collect your email address and display name to personalize your experience.</p>
                             </div>
                             <div className="space-y-2">
-                                <h4 className="text-foreground font-bold">Resume Data</h4>
+                                <h4 className="text-foreground font-semibold">Resume Data</h4>
                                 <p className="text-[17px] leading-[1.7] text-muted-foreground">We extract and store the text content of your resumes to provide analysis. We do not store the original PDF files.</p>
                             </div>
                             <div className="space-y-2">
-                                <h4 className="text-foreground font-bold">Job Descriptions</h4>
+                                <h4 className="text-foreground font-semibold">Job Descriptions</h4>
                                 <p className="text-[17px] leading-[1.7] text-muted-foreground">Job descriptions you provide are processed to generate insights but are not permanently stored in our database.</p>
                             </div>
                             <div className="space-y-2">
-                                <h4 className="text-foreground font-bold">Generated Content</h4>
+                                <h4 className="text-foreground font-semibold">Generated Content</h4>
                                 <p className="text-[17px] leading-[1.7] text-muted-foreground">Cover letters and analysis results are stored so you can access your history at any time.</p>
                             </div>
                         </div>
                     </section>
 
                     <section className="border-t border-border pt-8">
-                        <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.01em] text-foreground">
+                        <h2 className="mb-4 text-2xl font-semibold tracking-[-0.035em] text-foreground">
                             Data Security
                         </h2>
                         <p className="text-[17px] leading-[1.7] text-foreground mb-6">

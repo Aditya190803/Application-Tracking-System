@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckCircle, Loader2 } from 'lucide-react'
+import { CheckCircle, Loader2 } from '@/components/ui/icons'
 
 interface GenerationProgressProps {
   title: string
@@ -21,9 +21,9 @@ export function GenerationProgress({
 }: GenerationProgressProps) {
   return (
     <div className="text-center space-y-4 max-w-sm w-full">
-      <h3 className="text-2xl font-extrabold tracking-[-0.01em] text-foreground">{title}</h3>
+      <h3 className="text-2xl font-semibold tracking-[-0.035em] text-foreground">{title}</h3>
 
-      <div className="rounded-[12px] bg-card px-4 py-3 text-left text-sm text-muted-foreground">
+      <div className="rounded-lg bg-card px-4 py-3 text-left text-sm text-muted-foreground">
         <p>Estimated wait: ~{estimatedSecondsRemaining}s</p>
         <p>Queue: {queueLabel || 'Processing request'}</p>
         {retryMessage && <p className="text-missing-foreground mt-1">{retryMessage}</p>}

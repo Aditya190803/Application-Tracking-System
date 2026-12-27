@@ -40,7 +40,7 @@ const SelectTrigger = React.forwardRef<
         ref={ref}
         type="button"
         className={cn(
-          "flex h-12 w-full items-center justify-between rounded-[12px] border border-input bg-card px-4 py-3 text-base text-foreground ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-signal disabled:cursor-not-allowed disabled:opacity-50 transition-colors",
+          "flex h-12 w-full items-center justify-between rounded-lg border border-input bg-card px-4 py-3 text-base text-foreground ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-signal disabled:cursor-not-allowed disabled:opacity-50 transition-colors",
           className
         )}
         onClick={() => setIsOpen(!isOpen)}
@@ -89,7 +89,7 @@ const SelectContent = React.forwardRef<
     <div
       ref={ref}
       className={cn(
-        "absolute z-50 mt-2 max-h-60 w-full overflow-auto rounded-[12px] border border-border bg-card shadow-[0_12px_32px_-12px_rgba(14,59,61,0.25)] animate-in fade-in-0 p-1",
+        "absolute z-50 mt-2 max-h-60 w-full overflow-auto rounded-lg border border-border bg-card shadow-[0_12px_32px_-12px_rgba(16,26,51,0.25)] animate-in fade-in-0 p-1",
         className
       )}
       {...props}
@@ -119,7 +119,7 @@ const SelectItem = React.forwardRef<
     <div
       ref={ref}
       className={cn(
-        "relative flex cursor-pointer select-none items-center rounded-[8px] px-4 py-2.5 text-base text-foreground outline-none hover:bg-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors duration-150 font-medium",
+        "relative flex cursor-pointer select-none items-center rounded-md px-4 py-2.5 text-base text-foreground outline-none hover:bg-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors duration-150 font-medium",
         selectedValue === value && "bg-covered text-covered-foreground font-semibold hover:bg-covered",
         className
       )}

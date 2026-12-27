@@ -22,13 +22,13 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
         {...props}
       >
         <div className="flex items-start justify-between mb-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-secondary">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary">
             <Icon className="h-5 w-5 text-foreground" />
           </div>
           {trend && (
             <div
               className={cn(
-                "flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-[4px]",
+                "flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-sm",
                 trend.isPositive ? "bg-covered text-covered-foreground" : "bg-missing text-missing-foreground"
               )}
             >
@@ -40,7 +40,7 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
           )}
         </div>
         <div>
-          <div className="text-4xl font-extrabold mb-1 text-foreground tracking-[-0.03em]">{value}</div>
+          <div className="text-4xl font-semibold mb-1 text-foreground tracking-[-0.035em]">{value}</div>
           <div className="text-[15px] text-muted-foreground">{label}</div>
         </div>
       </div>

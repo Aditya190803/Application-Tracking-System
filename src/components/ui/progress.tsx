@@ -15,7 +15,7 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
     const variantStyles = {
       default: "bg-signal",
       success: "bg-signal",
-      warning: "bg-[#c2410c]",
+      warning: "bg-warn",
       danger: "bg-destructive",
     }
 

@@ -1,11 +1,11 @@
 'use client'
 
-import { ChevronDown, ChevronUp, FileEdit, FileText, Inbox, Loader2, Target } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 
 import { HistoryFilterTabs } from '@/components/dashboard/history/HistoryFilterTabs'
 import { Button } from '@/components/ui/button'
+import { ChevronDown, ChevronUp, FileEdit, FileText, Inbox, Loader2, Search } from '@/components/ui/icons'
 import { useHistory } from '@/hooks/useHistory'
 import type { HistoryAnalysisItem, HistoryItem, HistoryType } from '@/types/domain'
 
@@ -102,17 +102,17 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="px-5 pb-20 pt-8 sm:px-6">
-      <div className="max-w-4xl mx-auto">
+    <div className="mx-auto max-w-[81rem] px-5 pb-20 pt-10 sm:px-6 lg:px-12">
+      <div className="max-w-4xl">
         <div className="mb-6">
-          <h1 className="text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-tight tracking-[-0.02em] text-foreground">History</h1>
+          <h1 className="text-[clamp(2rem,4vw,2.625rem)] font-semibold leading-tight tracking-[-0.035em] text-foreground">History</h1>
           <p className="mt-2 text-[17px] text-muted-foreground">Every scan, cover letter and tailored resume you&apos;ve made.</p>
         </div>
 
         <HistoryFilterTabs filter={filter} onChange={setFilter} />
 
         {error && (
-          <div role="alert" className="mb-6 p-4 rounded-[12px] bg-missing">
+          <div role="alert" className="mb-6 p-4 rounded-lg bg-missing">
             <p className="text-sm font-semibold text-missing-foreground">History didn&apos;t load: {error}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Button variant="outline" onClick={() => void refresh()}>
@@ -127,10 +127,10 @@ export default function HistoryPage() {
 
         {filteredHistory.length === 0 ? (
           <div className="text-center py-20">
-            <div className="w-14 h-14 rounded-[12px] bg-secondary flex items-center justify-center mx-auto mb-5">
+            <div className="w-14 h-14 rounded-lg bg-secondary flex items-center justify-center mx-auto mb-5">
               <Inbox className="w-6 h-6 text-muted-foreground" />
             </div>
-            <h2 className="text-xl font-bold text-foreground mb-2">No history yet</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-2">No history yet</h2>
             <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
               {filter === 'analysis'
                 ? 'Your scans will show up here.'
@@ -151,7 +151,7 @@ export default function HistoryPage() {
           </div>
         ) : (
           <>
-            <div className="overflow-hidden rounded-[14px] bg-card">
+            <div className="overflow-hidden rounded-xl border border-border bg-card">
               {filteredHistory.map((item) => {
                 const isExpanded = expandedId === item.id
                 const score = item.type === 'analysis' ? parseScoreFromResult(item.result) : null
@@ -163,11 +163,9 @@ export default function HistoryPage() {
                   >
                     <button onClick={() => toggleExpand(item.id)} aria-expanded={isExpanded} className="w-full flex items-center gap-4 p-4 text-left hover:bg-background focus-visible:outline-offset-[-2px] sm:p-5">
                       <div
-                        className={`w-10 h-10 rounded-[12px] flex items-center justify-center flex-shrink-0 ${
-                          'bg-secondary text-foreground'
-                        }`}
+                        className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-secondary text-foreground`}
                       >
-                        {item.type === 'analysis' ? <Target className="w-5 h-5" /> : item.type === 'resume' ? <FileText className="w-5 h-5" /> : <FileEdit className="w-5 h-5" />}
+                        {item.type === 'analysis' ? <Search className="w-5 h-5" /> : item.type === 'resume' ? <FileText className="w-5 h-5" /> : <FileEdit className="w-5 h-5" />}
                       </div>
 
                       <div className="flex-1 min-w-0">
@@ -180,10 +178,10 @@ export default function HistoryPage() {
 
                           {score !== null && (
                             <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-[4px] text-sm font-bold ${
-                                score >= 80
+                              className={`inline-flex items-center px-2 py-0.5 rounded-sm text-sm font-semibold ${
+                                score >= 75
                                   ? 'bg-covered text-covered-foreground'
-                                  : 'bg-missing text-missing-foreground'
+                                  : 'bg-secondary text-foreground'
                               }`}
                             >
                               {score}% match
@@ -191,7 +189,7 @@ export default function HistoryPage() {
                           )}
                         </div>
 
-                        <p className="text-[16px] font-bold text-foreground truncate">
+                        <p className="text-[16px] font-semibold text-foreground truncate">
                           {item.type === 'analysis'
                             ? item.jobTitle && item.companyName
                               ? `${item.jobTitle}, ${item.companyName}`
@@ -237,7 +235,7 @@ export default function HistoryPage() {
                           <p className="text-sm text-muted-foreground font-semibold mb-2">
                             {item.type === 'analysis' ? 'Scan result' : item.type === 'resume' ? 'Tailored resume' : 'Cover letter'}
                           </p>
-                          <div className="p-4 rounded-[12px] bg-background border border-border max-h-72 overflow-y-auto">
+                          <div className="p-4 rounded-lg bg-background border border-border max-h-72 overflow-y-auto">
                             <p className="text-sm text-foreground/80 font-medium leading-relaxed whitespace-pre-wrap">
                               {getPreview(item.result)}
                               {item.result.length > 200 && '...'}
@@ -278,7 +276,7 @@ export default function HistoryPage() {
                 >
                   {isLoadingMore ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                       Loading…
                     </>
                   ) : (

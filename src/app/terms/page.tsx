@@ -4,11 +4,11 @@ import { SiteFooter } from '@/components/layout'
 
 export default function TermsOfServicePage() {
     return (
-        <div className="bg-background">
+        <div>
             {/* Content */}
-            <main className="mx-auto max-w-3xl px-5 pb-20 pt-10 sm:px-6">
+            <main className="mx-auto max-w-[81rem] px-5 pb-20 pt-10 sm:px-6 lg:px-12 [&>*]:max-w-3xl">
                 <div className="mb-12">
-                    <h1 className="text-5xl md:text-7xl font-bold text-foreground tracking-tight mb-6">
+                    <h1 className="text-5xl md:text-7xl font-semibold text-foreground tracking-[-0.035em] mb-6">
                         Terms of <span className="text-muted-foreground">Service</span>
                     </h1>
                     <p className="text-[17px] text-muted-foreground">
@@ -18,7 +18,7 @@ export default function TermsOfServicePage() {
 
                 <div className="space-y-10">
                     <section className="border-t border-border pt-8">
-                        <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.01em] text-foreground">
+                        <h2 className="mb-4 text-2xl font-semibold tracking-[-0.035em] text-foreground">
                             Acceptance of Terms
                         </h2>
                         <p className="text-[17px] leading-[1.7] text-foreground">
@@ -27,7 +27,7 @@ export default function TermsOfServicePage() {
                     </section>
 
                     <section className="border-t border-border pt-8">
-                        <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.01em] text-foreground">
+                        <h2 className="mb-4 text-2xl font-semibold tracking-[-0.035em] text-foreground">
                             User Responsibilities
                         </h2>
                         <div className="grid md:grid-cols-2 gap-8">
@@ -38,7 +38,7 @@ export default function TermsOfServicePage() {
                                 { title: "Security", desc: "Maintain the confidentiality of your account credentials." }
                             ].map((item, i) => (
                                 <div key={i} className="space-y-2">
-                                    <h4 className="text-foreground font-bold">{item.title}</h4>
+                                    <h4 className="text-foreground font-semibold">{item.title}</h4>
                                     <p className="text-[17px] leading-[1.7] text-muted-foreground">{item.desc}</p>
                                 </div>
                             ))}
@@ -46,7 +46,7 @@ export default function TermsOfServicePage() {
                     </section>
 
                     <section className="border-t border-border pt-8">
-                        <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.01em] text-foreground">
+                        <h2 className="mb-4 text-2xl font-semibold tracking-[-0.035em] text-foreground">
                             Disclaimers
                         </h2>
                         <div className="space-y-6">
