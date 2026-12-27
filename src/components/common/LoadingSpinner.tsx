@@ -23,8 +23,8 @@ const LoadingSpinner = React.forwardRef<HTMLDivElement, LoadingSpinnerProps>(
           className
         )}
         style={{
-          borderTopColor: "#10b981",
-          borderRightColor: "#10b981",
+          borderTopColor: "var(--signal)",
+          borderRightColor: "var(--signal)",
           borderBottomColor: "transparent",
           borderLeftColor: "transparent",
         }}

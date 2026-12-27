@@ -1,14 +1,5 @@
 'use client'
 
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle,
-  Compass,
-  FileText,
-  Sparkles,
-  Target,
-} from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -16,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { DraftRestoreBanner } from '@/components/dashboard/analysis/DraftRestoreBanner'
 import { ResumeSelect } from '@/components/resume/ResumeSelect'
 import { Button } from '@/components/ui/button'
+import { AlertCircle, Loader2 } from '@/components/ui/icons'
 import { Textarea } from '@/components/ui/textarea'
 
 const ANALYSIS_DRAFT_KEY = 'analysisDraft'
@@ -162,145 +154,92 @@ export default function AnalysisPage() {
   }, [jobDescription])
 
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:px-10">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-20 top-16 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
-        <div className="absolute right-0 top-1/3 h-96 w-96 rounded-full bg-chart-3/20 blur-3xl" />
+    <div className="mx-auto max-w-[81rem] px-5 pb-20 pt-10 sm:px-6 lg:px-12">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(2rem,4vw,2.625rem)] font-semibold leading-tight tracking-[-0.035em]">Scan a job posting</h1>
+          <p className="mt-2 max-w-[36em] text-[17px] leading-relaxed text-muted-foreground">
+            Paste the posting and pick a resume. The scan joins each keyword to the line that covers it.
+          </p>
+        </div>
+        <Link href="/how-it-works" className="text-[15px] font-semibold underline underline-offset-4 hover:text-covered-foreground">
+          How scans work
+        </Link>
       </div>
 
-      <div className="relative mx-auto max-w-7xl space-y-6">
-        <section className="rounded-[2rem] border border-border/70 bg-card/85 p-6 shadow-2xl shadow-border/20 backdrop-blur sm:p-8 lg:p-10">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-            <Target className="h-3.5 w-3.5" />
-            Match Studio
+      {showDraftRestoreHint && <DraftRestoreBanner onRestore={restoreDraft} />}
+
+      <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <section className="flex flex-col rounded-xl border border-border bg-card focus-within:border-primary">
+          <div className="flex items-baseline justify-between gap-4 border-b border-border px-5 py-3 text-[15px] sm:px-6">
+            <label htmlFor="job-description" className="font-semibold">Job description</label>
+            <span className="text-sm text-muted-foreground" aria-live="polite">
+              {draftStatus === 'saving' ? 'Saving draft…' : draftStatus === 'saved' && jobDescription ? 'Draft saved' : ''}
+            </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Resume analysis</h1>
-          <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Paste a role description, compare against your resume, and generate focused improvements.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/how-it-works" className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-background px-4 py-2.5 text-sm font-semibold text-foreground">
-              <Compass className="h-4 w-4" />
-              How it works
-            </Link>
-          </div>
+          <Textarea
+            id="job-description"
+            value={jobDescription}
+            onChange={(e) => {
+              setDraftStatus('saving')
+              setJobDescription(e.target.value)
+            }}
+            placeholder="Paste the whole job posting here"
+            className="min-h-[300px] flex-1 resize-none rounded-t-none rounded-b-xl border-0 bg-transparent px-5 py-5 text-[15px] leading-[1.65] focus:ring-0 sm:px-6 lg:min-h-[520px]"
+          />
         </section>
 
-        {showDraftRestoreHint && <DraftRestoreBanner onRestore={restoreDraft} />}
-
-        <div className="grid gap-6 lg:grid-cols-5">
-          <section className="rounded-3xl border border-border/70 bg-card/90 p-6 shadow-xl shadow-border/20 backdrop-blur lg:col-span-3 sm:p-8">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
-                <FileText className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold text-foreground">Job description</h2>
-                <p className="text-xs text-muted-foreground">Use the full posting for a cleaner match signal.</p>
-              </div>
-            </div>
-
-            <Textarea
-              value={jobDescription}
-              onChange={(e) => {
-                setDraftStatus('saving')
-                setJobDescription(e.target.value)
-              }}
-              placeholder="Paste the full job description here..."
-              aria-label="Job description"
-              className="min-h-[360px] resize-none rounded-2xl border-border/80 bg-background/80 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/45"
-            />
-
-            <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">
-                {jobDescription.length} characters  |  {draftStatus === 'saving' ? 'Saving draft...' : draftStatus === 'saved' ? 'Draft saved' : 'Draft idle'}
-              </p>
-              <Button
-                type="button"
-                onClick={handleAnalyze}
-                disabled={isAnalyzing || !jobDescription.trim() || !resumeText}
-                className="h-11 rounded-xl bg-primary px-6 font-semibold text-primary-foreground shadow-lg shadow-primary/20"
-              >
-                {isAnalyzing ? (
-                  <>
-                    <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                    Analyzing...
-                  </>
-                ) : (
-                  <>
-                    <Target className="mr-2 h-4 w-4" />
-                    Analyze Match
-                  </>
-                )}
-              </Button>
-            </div>
-
-            {error && (
-              <div className="mt-5 rounded-2xl border border-red-200 bg-red-50/90 p-4">
-                <div className="flex items-center gap-2 text-red-700">
-                  <AlertCircle className="h-4 w-4" />
-                  <p className="font-medium">{error}</p>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Button type="button" variant="outline" className="btn-secondary" onClick={() => setJobDescription((prev) => prev.slice(0, 3000))}>
-                    Try shorter description
-                  </Button>
-                  <Link href="/dashboard/upload">
-                    <Button variant="outline" className="btn-secondary">Re-upload resume</Button>
-                  </Link>
-                </div>
-              </div>
-            )}
-          </section>
-
-          <aside className="space-y-5 lg:col-span-2 lg:sticky lg:top-6 lg:self-start">
-            <section className="relative z-30 rounded-3xl border border-border/70 bg-card/90 p-6 shadow-xl shadow-border/20 backdrop-blur">
-              <div className="mb-4 flex items-center gap-3">
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${resumeText ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                  {resumeText ? <CheckCircle className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
-                </div>
-                <h2 className="text-lg font-semibold text-foreground">{resumeText ? 'Resume selected' : 'Select resume'}</h2>
-              </div>
-              <ResumeSelect onSelect={handleResumeSelect} selectedName={resumeName ?? undefined} />
-              {resumeText && (
-                <div className="mt-4 rounded-xl border border-border/60 bg-background/70 px-3 py-2 text-sm text-foreground/85">
-                  {resumeText.substring(0, 100)}...
-                </div>
+        <section className="flex min-w-0 flex-col rounded-xl border border-border bg-card">
+          <div className="flex items-baseline justify-between gap-4 border-b border-border px-5 py-3 text-[15px] sm:px-6">
+            <h2 className="font-semibold">Your resume</h2>
+            <Link href="/dashboard/upload" className="text-muted-foreground underline underline-offset-4 hover:text-foreground">Add another</Link>
+          </div>
+          <div className="relative z-30 px-5 pt-5 sm:px-6">
+            <ResumeSelect onSelect={handleResumeSelect} selectedName={resumeName ?? undefined} />
+          </div>
+          <div className="relative min-h-[180px] flex-1">
+            <div className="custom-scroll max-h-80 overflow-y-auto px-5 py-5 sm:px-6 lg:absolute lg:inset-0 lg:max-h-none">
+              {resumeText ? (
+                <p className="resume-type whitespace-pre-line text-[15px] leading-[1.6] [overflow-wrap:anywhere]">{resumeText}</p>
+              ) : (
+                <p className="text-[15px] text-muted-foreground">Pick a resume and its text shows here, so you can check that it was read correctly.</p>
               )}
-            </section>
+            </div>
+          </div>
+        </section>
+      </div>
 
-            <section className="relative z-10 rounded-3xl border border-border/70 bg-card/90 p-6 shadow-xl shadow-border/20 backdrop-blur">
-              <h2 className="mb-4 text-lg font-semibold text-foreground">Input checklist</h2>
-              <ul className="space-y-3 text-sm text-muted-foreground">
-                <li className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
-                  Include the complete job description text, not only summary bullets.
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
-                  Keep responsibilities and requirements in the same paste.
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
-                  Re-run analysis after each resume revision to compare progress.
-                </li>
-              </ul>
-            </section>
-
-            <section className="relative z-10 rounded-3xl border border-border/70 bg-card/90 p-6 shadow-xl shadow-border/20 backdrop-blur">
-              <h2 className="mb-2 text-lg font-semibold text-foreground">Next step</h2>
-              <p className="text-sm text-muted-foreground">After analysis, generate a tailored cover letter for this role.</p>
-              <Link
-                href="/dashboard/cover-letter"
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20"
-              >
-                <Sparkles className="h-4 w-4" />
-                Go to Cover Letter
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </section>
-          </aside>
+      {error && (
+        <div role="alert" className="mt-4 rounded-lg bg-missing p-4 text-missing-foreground">
+          <p className="flex items-center gap-2 font-medium">
+            <AlertCircle />
+            {error}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setJobDescription((prev) => prev.slice(0, 3000))}>
+              Shorten the posting
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/dashboard/upload">Upload the resume again</Link>
+            </Button>
+          </div>
         </div>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-[40em] text-[15px] text-muted-foreground">
+          Paste the complete posting, with its responsibilities and requirements. The more of it there is, the better the match.
+        </p>
+        <Button type="button" size="lg" onClick={handleAnalyze} disabled={isAnalyzing || !jobDescription.trim() || !resumeText}>
+          {isAnalyzing ? (
+            <>
+              <Loader2 className="animate-spin" />
+              Scanning…
+            </>
+          ) : (
+            'Scan my resume'
+          )}
+        </Button>
       </div>
     </div>
   )

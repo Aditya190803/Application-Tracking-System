@@ -1,23 +1,11 @@
 'use client'
 
-import {
-  ArrowRight,
-  CheckCircle,
-  Cloud,
-  FileText,
-  Loader2,
-  Shield,
-  Sparkles,
-  Target,
-  Trash2,
-  Upload,
-  X,
-} from 'lucide-react'
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
 import { ResumeList } from '@/components/dashboard/upload/ResumeList'
 import { Button } from '@/components/ui/button'
+import { CheckCircle, Cloud, FileText, Loader2, Trash2, Upload, X } from '@/components/ui/icons'
 import { useResumes } from '@/hooks/useResumes'
 import { formatApiErrorMessage } from '@/lib/api-client-error'
 
@@ -137,35 +125,35 @@ export default function UploadPage() {
   }, [handleFile])
 
   return (
-    <div className="min-h-screen bg-transparent p-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="mx-auto max-w-[81rem] px-5 pb-20 pt-10 sm:px-6 lg:px-12">
+      <div className="max-w-4xl">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground tracking-tight mb-2">Upload Resume</h1>
-          <p className="text-muted-foreground font-medium">
-            Upload your resume in PDF format for AI-powered analysis.
+          <h1 className="text-[clamp(2rem,4vw,2.625rem)] font-semibold leading-tight tracking-[-0.035em] text-foreground mb-2">Your resumes</h1>
+          <p className="text-[17px] leading-relaxed text-muted-foreground">
+            Add a PDF resume. We keep its text so you can scan it against any job.
           </p>
         </div>
 
         {/* Upload Area */}
         {!file ? (
-          <div
+          <label
+            htmlFor="file-input"
             onDrop={handleDrop}
             onDragOver={(e) => { e.preventDefault(); setIsDragging(true) }}
             onDragLeave={(e) => { e.preventDefault(); setIsDragging(false) }}
-            onClick={() => document.getElementById('file-input')?.click()}
             className={`
-              relative cursor-pointer rounded-3xl border-2 border-dashed p-16 text-center transition-all duration-300
+              relative block cursor-pointer rounded-xl border-2 border-dashed px-6 py-14 text-center transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring sm:p-16
               ${isDragging
-                ? 'border-border bg-background'
-                : 'border-border hover:border-border bg-card shadow-xl shadow-border/10'
+                ? 'border-signal bg-covered'
+                : 'border-input bg-card hover:border-foreground'
               }
             `}
           >
             <input
               id="file-input"
               type="file"
-              className="hidden"
+              className="sr-only"
               accept=".pdf"
               onChange={(e) => {
                 const f = e.target.files?.[0]
@@ -177,38 +165,38 @@ export default function UploadPage() {
             {isLoading ? (
               <div className="flex flex-col items-center">
                 <Loader2 className="w-12 h-12 text-foreground animate-spin mb-4" />
-                <p className="text-foreground font-bold">Processing your resume...</p>
+                <p className="text-foreground font-semibold">Processing your resume...</p>
                 <p className="text-muted-foreground text-sm font-medium mt-1">Extracting text and analyzing structure</p>
               </div>
             ) : (
               <>
-                <div className="w-16 h-16 rounded-2xl bg-primary text-white flex items-center justify-center mx-auto mb-6 shadow-xl">
+                <div className="w-14 h-14 rounded-lg bg-secondary text-foreground flex items-center justify-center mx-auto mb-5">
                   <Upload className="w-8 h-8" />
                 </div>
-                <p className="text-xl font-bold text-foreground mb-2">
+                <p className="text-xl font-semibold text-foreground mb-2">
                   Drop your resume here
                 </p>
                 <p className="text-muted-foreground font-medium mb-6">
-                  or click to browse
+                  or tap to choose a file
                 </p>
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted text-foreground/80 font-bold text-sm">
+                <div className="inline-flex items-center gap-2 text-muted-foreground text-sm">
                   <FileText className="w-4 h-4" />
                   PDF files up to 20MB
                 </div>
               </>
             )}
-          </div>
+          </label>
         ) : (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-lg">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center shadow-lg shadow-border/10">
+            <div className="rounded-xl border border-border bg-card p-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-4">
+                  <div className="w-12 h-12 shrink-0 rounded-lg bg-covered text-covered-foreground flex items-center justify-center">
                     <CheckCircle className="w-6 h-6" />
                   </div>
-                  <div>
-                    <p className="font-bold text-foreground">{file.name}</p>
-                    <p className="text-sm text-muted-foreground font-medium">{file.pages} page{file.pages !== 1 ? 's' : ''} • Successfully parsed</p>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-foreground">{file.name}</p>
+                    <p className="text-sm text-muted-foreground font-medium">{file.pages} page{file.pages !== 1 ? 's' : ''} • read</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -216,20 +204,20 @@ export default function UploadPage() {
                     onClick={handleSaveToCloud}
                     disabled={isSaving}
                     size="sm"
-                    className="bg-primary hover:bg-primary/90 text-white rounded-lg font-bold"
-                  >
+                                      >
                     {isSaving ? (
-                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
-                      <Cloud className="w-4 h-4 mr-2" />
+                      <Cloud className="w-4 h-4" />
                     )}
-                    Save to Cloud
+                    Save resume
                   </Button>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setFile(null)}
-                    className="text-muted-foreground hover:text-red-500 hover:bg-red-50 font-bold"
+                    aria-label="Remove this file"
+                    className="text-muted-foreground hover:text-missing-foreground hover:bg-missing font-semibold"
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
@@ -238,9 +226,9 @@ export default function UploadPage() {
             </div>
 
             {success && (
-              <div className="p-4 rounded-xl bg-primary border border-border flex items-center gap-3">
-                <CheckCircle className="w-5 h-5 text-white" />
-                <p className="text-white font-bold">{success}</p>
+              <div role="status" className="p-4 rounded-lg bg-covered flex items-center gap-3">
+                <CheckCircle className="w-5 h-5 text-covered-foreground" />
+                <p className="text-covered-foreground font-semibold">{success}</p>
               </div>
             )}
           </div>
@@ -248,9 +236,9 @@ export default function UploadPage() {
 
         {/* Error */}
         {error && (
-          <div className="mt-4 p-4 rounded-xl bg-red-50 border border-red-100 flex items-center gap-3">
-            <X className="w-5 h-5 text-red-600" />
-            <p className="text-red-700 font-bold">{error}</p>
+          <div role="alert" className="mt-4 p-4 rounded-lg bg-missing flex items-center gap-3">
+            <X className="w-5 h-5 text-missing-foreground" />
+            <p className="text-missing-foreground font-semibold">{error}</p>
           </div>
         )}
 
@@ -263,77 +251,31 @@ export default function UploadPage() {
         )}
 
         {!isLoadingResumes && savedResumes.length === 0 && (
-          <div className="mt-8 p-4 rounded-xl bg-muted border border-border text-sm text-muted-foreground">
-            No saved resumes found. Upload and save one to reuse it across analyses and cover letters.
+          <div className="mt-8 rounded-lg bg-secondary p-4 text-[15px] text-muted-foreground">
+            No saved resumes yet. Save one to reuse it for scans and cover letters.
           </div>
         )}
 
         {hasResumeReady && (
-          <div className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-lg">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Next Step</p>
-                <h2 className="text-lg font-bold text-foreground">Continue your workflow</h2>
-              </div>
+          <section className="mt-8 flex flex-wrap items-center justify-between gap-5 rounded-xl border border-border bg-card px-6 py-5">
+            <div className="min-w-0">
+              <h2 className="text-lg font-semibold tracking-[-0.015em]">Your resume is ready to scan</h2>
+              <p className="mt-0.5 text-[15px] text-muted-foreground">Paste a job posting to see how the two line up.</p>
             </div>
-            <div className="grid gap-3 md:grid-cols-2">
-              <Link
-                href="/dashboard/analysis"
-                className="group rounded-xl border border-border/70 bg-background p-4 transition-all hover:-translate-y-0.5"
-              >
-                <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                  <Target className="h-4 w-4" />
-                </div>
-                <p className="font-bold text-foreground">Run Analysis</p>
-                <p className="mt-1 text-sm text-muted-foreground">Match this resume with a job description.</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-foreground">
-                  Go to analysis
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </span>
-              </Link>
-              <Link
-                href="/dashboard/cover-letter"
-                className="group rounded-xl border border-border/70 bg-background p-4 transition-all hover:-translate-y-0.5"
-              >
-                <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                  <Sparkles className="h-4 w-4" />
-                </div>
-                <p className="font-bold text-foreground">Generate Cover Letter</p>
-                <p className="mt-1 text-sm text-muted-foreground">Use this resume to draft a tailored letter.</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-foreground">
-                  Go to cover letter
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </span>
-              </Link>
+            <div className="flex flex-wrap gap-2.5">
+              <Button asChild variant="outline">
+                <Link href="/dashboard/cover-letter">Write a cover letter</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/dashboard/analysis">Start a scan</Link>
+              </Button>
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Info Cards */}
-        <div className="grid md:grid-cols-2 gap-6 mt-12">
-          <div className="p-6 rounded-2xl bg-card border border-border shadow-sm">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-lg bg-muted text-foreground">
-                <Shield className="w-5 h-5" />
-              </div>
-              <span className="font-bold text-foreground">Secure & Private</span>
-            </div>
-            <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-              Your resume data is encrypted and never shared. We only extract text for analysis.
-            </p>
-          </div>
-          <div className="p-6 rounded-2xl bg-card border border-border shadow-sm">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-lg bg-muted text-foreground">
-                <Cloud className="w-5 h-5" />
-              </div>
-              <span className="font-bold text-foreground">Cloud Storage</span>
-            </div>
-            <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-              Save multiple resumes to your account and access them anytime.
-            </p>
-          </div>
-        </div>
+        <p className="mt-10 max-w-[40em] text-[15px] leading-relaxed text-muted-foreground">
+          We read the text of your PDF to run scans and write letters. Saved resumes stay in your account until you delete them.
+        </p>
       </div>
     </div>
   )

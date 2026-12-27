@@ -1,11 +1,11 @@
 'use client'
 
-import { CheckCircle,Upload, X } from 'lucide-react'
 import * as React from "react"
 import { useCallback,useState } from 'react'
 
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 import { Button } from '@/components/ui/button'
+import { CheckCircle, Upload, X } from '@/components/ui/icons'
 import { formatApiErrorMessage } from '@/lib/api-client-error'
 
 interface ResumeUploadProps {
@@ -82,14 +82,14 @@ export function ResumeUpload({ onUpload, currentFile, onClear }: ResumeUploadPro
 
   if (currentFile) {
     return (
-      <div className="rounded-2xl border border-border bg-background p-6 shadow-sm">
+      <div className="rounded-xl border border-border bg-background p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="p-2.5 rounded-xl bg-primary shadow-sm">
-              <CheckCircle className="h-5 w-5 text-white" />
+            <div className="p-2.5 rounded-lg bg-primary">
+              <CheckCircle className="h-5 w-5 text-primary-foreground" />
             </div>
             <div>
-              <span className="font-bold text-foreground block">
+              <span className="font-semibold text-foreground block">
                 {currentFile}
               </span>
               <span className="text-sm text-muted-foreground font-medium">
@@ -101,7 +101,7 @@ export function ResumeUpload({ onUpload, currentFile, onClear }: ResumeUploadPro
             variant="ghost"
             size="icon"
             onClick={onClear}
-            className="text-muted-foreground hover:text-red-600 hover:bg-red-50"
+            className="text-muted-foreground hover:text-missing-foreground hover:bg-missing"
           >
             <X className="h-5 w-5" />
           </Button>
@@ -118,10 +118,10 @@ export function ResumeUpload({ onUpload, currentFile, onClear }: ResumeUploadPro
         onDragLeave={handleDragLeave}
         className={`
           relative group cursor-pointer transition-all duration-300
-          rounded-3xl border-2 border-dashed min-h-[280px] flex flex-col items-center justify-center
+          rounded-xl border-2 border-dashed min-h-[280px] flex flex-col items-center justify-center
           ${isDragging 
-            ? 'border-border bg-background scale-[0.99] shadow-inner' 
-            : 'border-border bg-card hover:border-border/80 hover:bg-background shadow-sm'
+            ? 'border-border bg-background scale-[0.99] ' 
+            : 'border-border bg-card hover:border-border hover:bg-background '
           }
         `}
         onClick={() => document.getElementById('resume-upload')?.click()}
@@ -139,24 +139,24 @@ export function ResumeUpload({ onUpload, currentFile, onClear }: ResumeUploadPro
           <div className="flex flex-col items-center gap-4">
             <LoadingSpinner size="lg" />
             <div className="text-center">
-              <p className="font-bold text-foreground">Analyzing Resume...</p>
+              <p className="font-semibold text-foreground">Analyzing Resume...</p>
               <p className="text-sm text-muted-foreground font-medium">Extracting text and structure</p>
             </div>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-6">
-            <div className="p-6 rounded-2xl bg-muted border border-border group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-300">
-              <Upload className="h-10 w-10 text-muted-foreground group-hover:text-white" />
+            <div className="p-6 rounded-xl bg-secondary transition-colors group-hover:bg-covered">
+              <Upload className="h-10 w-10 text-muted-foreground group-hover:text-covered-foreground" />
             </div>
             <div className="text-center">
-              <p className="text-xl font-bold text-foreground mb-1 tracking-tight">
+              <p className="text-xl font-semibold text-foreground mb-1 tracking-[-0.035em]">
                 Drop your resume here
               </p>
-              <p className="text-sm text-muted-foreground font-medium uppercase tracking-widest text-[10px]">
+              <p className="text-sm text-muted-foreground font-medium text-xs">
                 Support PDF files up to 20MB
               </p>
             </div>
-            <Button variant="outline" className="rounded-xl border-border font-bold px-8">
+            <Button variant="outline" className="rounded-lg border-border font-semibold px-8">
               Select File
             </Button>
           </div>
@@ -164,7 +164,7 @@ export function ResumeUpload({ onUpload, currentFile, onClear }: ResumeUploadPro
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-100 flex items-center gap-3 text-red-600 text-sm font-bold">
+        <div className="p-4 rounded-lg bg-missing border border-missing flex items-center gap-3 text-missing-foreground text-sm font-semibold">
           <X className="h-4 w-4" />
           {error}
         </div>

@@ -17,7 +17,7 @@ export const RESUME_TEMPLATE_OPTIONS: ResumeTemplateOption[] = [
   {
     id: 'jake-classic',
     name: "Jake's Resume",
-    description: "Jake Gutierrez's classic one-page LaTeX resume template (public/jake's_resume.tex).",
+    description: "Jake Gutierrez's classic one-page LaTeX resume template.",
     atsFriendly: true,
   },
   {

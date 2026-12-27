@@ -42,32 +42,32 @@ export function MatchResult({ data }: MatchResultProps) {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex items-center gap-3 mb-8">
-        <div className="p-2.5 rounded-xl bg-primary shadow-sm">
-          <Target className="h-5 w-5 text-white" />
+        <div className="p-2.5 rounded-lg bg-primary">
+          <Target className="h-5 w-5 text-primary-foreground" />
         </div>
-        <h2 className="text-2xl font-bold text-foreground tracking-tight">Match Analysis</h2>
+        <h2 className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-semibold leading-tight tracking-[-0.035em] text-foreground">Match Analysis</h2>
       </div>
       
       <div className="space-y-8">
         {/* Score Display */}
-        <div className="rounded-2xl border border-border bg-card p-10 text-center relative overflow-hidden group shadow-sm">
+        <div className="rounded-xl border border-border bg-card p-10 text-center relative overflow-hidden group">
           <div className="absolute inset-0 bg-background opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="relative z-10">
             <div className="relative inline-block">
-              <div className="text-8xl font-bold text-foreground mb-2 tracking-tighter">
+              <div className="text-8xl font-semibold text-foreground mb-2 tracking-[-0.035em]">
                 {animatedScore}<span className="text-muted-foreground font-medium">%</span>
               </div>
               <div className="absolute -right-6 -top-2">
                 {animatedScore >= 80 ? (
-                  <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center shadow-lg">
+                  <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
                     <CheckCircle className="h-6 w-6 text-white" />
                   </div>
                 ) : animatedScore >= 60 ? (
-                  <div className="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center shadow-lg">
+                  <div className="w-10 h-10 bg-warn rounded-full flex items-center justify-center">
                     <AlertTriangle className="h-6 w-6 text-white" />
                   </div>
                 ) : (
-                  <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center shadow-lg">
+                  <div className="w-10 h-10 bg-destructive rounded-full flex items-center justify-center">
                     <XCircle className="h-6 w-6 text-white" />
                   </div>
                 )}
@@ -79,7 +79,7 @@ export function MatchResult({ data }: MatchResultProps) {
                 variant={animatedScore >= 80 ? 'success' : animatedScore >= 60 ? 'warning' : 'danger'} 
               />
             </div>
-            <p className="text-muted-foreground mt-6 font-bold uppercase tracking-widest text-xs">
+            <p className="text-muted-foreground mt-6 font-semibold text-xs">
               {animatedScore >= 80 ? 'Excellent match! Your resume is well-aligned with this role.' :
                animatedScore >= 60 ? 'Good match. Consider adding a few more keywords.' :
                'Low match. Significant improvements needed.'}
@@ -89,14 +89,14 @@ export function MatchResult({ data }: MatchResultProps) {
 
         {/* Keywords Grid */}
         <div className="grid md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <div className="rounded-xl border border-border bg-card p-6">
             <div className="flex items-center gap-2 mb-6">
               <div className="w-2.5 h-2.5 rounded-full bg-primary" />
-              <h3 className="font-bold text-foreground">Matched Keywords</h3>
+              <h3 className="font-semibold text-foreground">Matched Keywords</h3>
             </div>
             <div className="flex flex-wrap gap-2">
               {matchedKeywords.length > 0 ? matchedKeywords.map((keyword, i) => (
-                <Badge key={i} variant="outline" className="px-3 py-1 bg-background text-foreground/90 border-border font-bold">
+                <Badge key={i} variant="default" className="kw kw-covered border-0">
                   {keyword.trim()}
                 </Badge>
               )) : (
@@ -105,14 +105,14 @@ export function MatchResult({ data }: MatchResultProps) {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <div className="rounded-xl border border-border bg-card p-6">
             <div className="flex items-center gap-2 mb-6">
-              <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
-              <h3 className="font-bold text-foreground">Missing Keywords</h3>
+              <div className="w-2.5 h-2.5 rounded-full bg-destructive" />
+              <h3 className="font-semibold text-foreground">Missing Keywords</h3>
             </div>
             <div className="flex flex-wrap gap-2">
               {missingKeywords.length > 0 ? missingKeywords.map((keyword, i) => (
-                <span key={i} className="inline-flex items-center rounded-full bg-red-50 text-red-700 border border-red-100 px-3 py-1 text-xs font-bold">
+                <span key={i} className="kw kw-missing">
                   {keyword.trim()}
                 </span>
               )) : (
@@ -124,12 +124,12 @@ export function MatchResult({ data }: MatchResultProps) {
 
         {/* Recommendations */}
         {recommendations.length > 0 && (
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <div className="rounded-xl border border-border bg-card p-6">
             <div className="flex items-center gap-2 mb-6">
               <div className="p-2 rounded-lg bg-muted text-foreground">
                 <TrendingUp className="h-5 w-5" />
               </div>
-              <h3 className="font-bold text-foreground">Recommendations</h3>
+              <h3 className="font-semibold text-foreground">Recommendations</h3>
             </div>
             <ul className="space-y-3">
               {recommendations.map((rec, i) => (
@@ -146,13 +146,13 @@ export function MatchResult({ data }: MatchResultProps) {
 
         {/* Summary */}
         {summary && (
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-background p-6 shadow-sm">
+          <div className="relative overflow-hidden rounded-xl border border-border bg-background p-6">
             <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-card border border-border shadow-sm">
+              <div className="p-2 rounded-lg bg-card border border-border">
                 <Target className="h-5 w-5 text-foreground" />
               </div>
               <div>
-                <h4 className="font-bold text-foreground mb-1">Summary</h4>
+                <h4 className="font-semibold text-foreground mb-1">Summary</h4>
                 <p className="text-sm text-muted-foreground leading-relaxed font-medium">
                   {summary}
                 </p>

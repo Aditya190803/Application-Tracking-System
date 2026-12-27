@@ -1,18 +1,10 @@
 'use client'
 
-import {
-  AlertCircle,
-  Check,
-  ChevronLeft,
-  Eye,
-  FileCode2,
-  Loader2,
-  Upload,
-} from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { AlertCircle, Check, ChevronLeft, Eye, Loader2, Upload } from '@/components/ui/icons'
 import {
   buildLatexResume,
   buildLatexResumeFromCustomTemplate,
@@ -291,29 +283,21 @@ export default function ResumeBuilderStep2Page() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:px-10">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-24 top-10 h-80 w-80 rounded-full bg-chart-2/20 blur-3xl" />
-        <div className="absolute right-0 top-1/3 h-96 w-96 rounded-full bg-primary/20 blur-3xl" />
-      </div>
-
-      <div className="relative mx-auto max-w-7xl space-y-6">
-        <section className="rounded-[2rem] border border-border/70 bg-card/85 p-6 shadow-2xl shadow-border/20 backdrop-blur sm:p-8 lg:p-10">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-            <FileCode2 className="h-3.5 w-3.5" />
-            Resume Builder • Step 2/3
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Choose and preview template</h1>
-          <p className="mt-3 max-w-3xl text-sm text-muted-foreground sm:text-base">
-            Pick a built-in template or upload custom `.tex`. Every template can be opened in a larger live preview before generation.
+    <div className="mx-auto max-w-[81rem] px-5 pb-20 pt-10 sm:px-6 lg:px-12">
+      <div className="space-y-8">
+        <section>
+          <p className="mb-3 text-[15px] font-semibold text-muted-foreground">Step 2 of 3</p>
+          <h1 className="text-[clamp(2rem,4vw,2.625rem)] font-semibold leading-tight tracking-[-0.035em] text-foreground">Pick a template</h1>
+          <p className="mt-2 max-w-[38em] text-[17px] leading-relaxed text-muted-foreground">
+            Use a built-in template or upload your own .tex file. You can open a larger preview of each one first.
           </p>
         </section>
 
-        <div className="rounded-3xl border border-border/70 bg-card/90 p-6 shadow-xl shadow-border/20 backdrop-blur sm:p-8">
+        <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
           <div className="mb-6 flex items-center justify-between gap-3">
-            <Button type="button" variant="outline" className="rounded-xl" onClick={() => router.push('/dashboard/resume-builder')}>
-              <ChevronLeft className="mr-2 h-4 w-4" />
-              Back to Step 1
+            <Button type="button" variant="outline" className="rounded-lg" onClick={() => router.push('/dashboard/resume-builder')}>
+              <ChevronLeft className="h-4 w-4" />
+              Back to step 1
             </Button>
 
             <div className="text-right text-sm text-muted-foreground">
@@ -323,7 +307,7 @@ export default function ResumeBuilderStep2Page() {
 
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {RESUME_TEMPLATE_OPTIONS.map((template) => (
-              <article key={template.id} className={`rounded-2xl border p-4 ${templateId === template.id ? 'border-primary bg-primary/5' : 'border-border/70 bg-background/70'}`}>
+              <article key={template.id} className={`rounded-xl border p-4 ${templateId === template.id ? 'border-foreground bg-covered/40' : 'border-border bg-background'}`}>
                 <div className="mb-3 flex items-start justify-between gap-2">
                   <div>
                     <h2 className="text-sm font-semibold text-foreground">{template.name}</h2>
@@ -333,18 +317,18 @@ export default function ResumeBuilderStep2Page() {
                 </div>
 
                 {templatePreviewLoading[template.id] ? (
-                  <div className="flex h-44 items-center justify-center rounded-lg border border-border/70 bg-muted/20 text-xs text-muted-foreground">
-                    <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                  <div className="flex h-44 items-center justify-center rounded-lg border border-border bg-muted text-xs text-muted-foreground">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     Rendering preview...
                   </div>
                 ) : templatePreviewUrls[template.id] ? (
                   <iframe
                     title={`template-preview-${template.id}`}
                     src={templatePreviewUrls[template.id]}
-                    className="h-44 w-full rounded-lg border border-border/70 bg-white"
+                    className="h-44 w-full rounded-lg border border-border bg-white"
                   />
                 ) : (
-                  <div className="flex h-44 items-center justify-center rounded-lg border border-border/70 bg-muted/20 text-xs text-muted-foreground">
+                  <div className="flex h-44 items-center justify-center rounded-lg border border-border bg-muted text-xs text-muted-foreground">
                     Preview unavailable
                   </div>
                 )}
@@ -369,16 +353,16 @@ export default function ResumeBuilderStep2Page() {
             ))}
           </div>
 
-          <section className={`mt-6 rounded-2xl border p-4 ${templateId === 'custom' ? 'border-primary bg-primary/5' : 'border-border/70 bg-background/70'}`}>
+          <section className={`mt-6 rounded-xl border p-4 ${templateId === 'custom' ? 'border-foreground bg-covered/40' : 'border-border bg-background'}`}>
             <div className="mb-3 flex items-start justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-foreground">Custom `.tex` template</h2>
+                <h2 className="text-sm font-semibold text-foreground">Your own .tex template</h2>
                 <p className="text-xs text-muted-foreground">Upload your own LaTeX template and preview it with sample resume data.</p>
               </div>
               {templateId === 'custom' && <Check className="h-4 w-4 text-primary" />}
             </div>
 
-            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border/80 bg-background/70 px-4 py-3 text-sm font-semibold text-foreground hover:bg-background">
+            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-border bg-background px-4 py-3 text-sm font-semibold text-foreground hover:bg-background">
               <Upload className="h-4 w-4" />
               {customTemplateName ? `Replace ${customTemplateName}` : 'Upload .tex file'}
               <input
@@ -400,7 +384,7 @@ export default function ResumeBuilderStep2Page() {
 
             <div className="mt-3 flex gap-2">
               <Button type="button" size="sm" onClick={() => setTemplateId('custom')} disabled={!customTemplateLatex}>
-                {templateId === 'custom' ? 'Selected' : 'Select Custom'}
+                {templateId === 'custom' ? 'Selected' : 'Select'}
               </Button>
               <Button
                 type="button"
@@ -409,15 +393,15 @@ export default function ResumeBuilderStep2Page() {
                 onClick={() => setViewerUrl(customPreviewUrl)}
                 disabled={!customPreviewUrl || customPreviewLoading}
               >
-                {customPreviewLoading ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Eye className="mr-2 h-3.5 w-3.5" />}
-                Open Preview
+                {customPreviewLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />}
+                Open
               </Button>
             </div>
           </section>
 
           {error && (
-            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50/90 p-4">
-              <div className="flex items-center gap-2 text-red-700">
+            <div className="mt-5 rounded-xl border border-missing bg-missing p-4">
+              <div className="flex items-center gap-2 text-missing-foreground">
                 <AlertCircle className="h-4 w-4" />
                 <p className="font-medium">{error}</p>
               </div>
@@ -425,16 +409,16 @@ export default function ResumeBuilderStep2Page() {
           )}
 
           <div className="mt-6 flex justify-end">
-            <Button type="button" className="h-11 rounded-xl px-7" onClick={continueToBuild}>
-              Generate JD Tailored Resume
+            <Button type="button" size="lg" onClick={continueToBuild}>
+              Build my resume
             </Button>
           </div>
         </div>
       </div>
 
       {viewerUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="h-[88vh] w-[95vw] max-w-6xl rounded-2xl border border-border bg-card p-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/5 p-4">
+          <div className="h-[88vh] w-[95vw] max-w-6xl rounded-xl border border-border bg-card p-4">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-foreground">Template Preview</h3>
               <div className="flex items-center gap-2">
@@ -444,14 +428,14 @@ export default function ResumeBuilderStep2Page() {
                   variant="outline"
                   onClick={() => window.open(viewerUrl, '_blank', 'noopener,noreferrer')}
                 >
-                  Open in New Tab
+                  Open in a new tab
                 </Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => setViewerUrl(null)}>
                   Close
                 </Button>
               </div>
             </div>
-            <iframe title="template-full-preview" src={viewerEmbedSrc || viewerUrl} className="h-[78vh] w-full rounded-xl border border-border/70 bg-white" />
+            <iframe title="template-full-preview" src={viewerEmbedSrc || viewerUrl} className="h-[78vh] w-full rounded-lg border border-border bg-white" />
           </div>
         </div>
       )}
